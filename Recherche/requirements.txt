@@ -1,0 +1,24 @@
+# Extraction de l'historique des dépôts Git
+pydriller
+
+# Mesure de la complexité du code (méthode classique et indicateurs)
+lizard
+
+# Baseline : TF-IDF
+scikit-learn
+
+# Tests statistiques (Wilcoxon)
+scipy
+
+# Manipulation des données et graphiques des résultats
+pandas
+matplotlib
+
+# Lecture des clés secrètes depuis le fichier .env
+python-dotenv
+
+# Exécution des notebooks dans VS Code
+ipykernel
+
+# Lecture des fichiers de configuration YAML
+pyyaml
