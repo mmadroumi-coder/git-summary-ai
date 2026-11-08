@@ -15,3 +15,5 @@ donnees/depots/
 # Fichiers de VS Code et du système
 .vscode/
 Thumbs.db
+
+donnees/extraits/*.jsonl
