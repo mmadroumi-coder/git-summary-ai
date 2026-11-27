@@ -1,0 +1,14 @@
+# Corrections de l'unification automatique des identités pour le dépôt colorama.
+# Ce fichier est lu par pipeline/nettoyage.py. Toutes les rubriques sont facultatives.
+
+# Identités à regrouper que l'automatique a ratées : chaque liste d'e-mails = une personne.
+fusionner:
+
+# E-mails à ne jamais regrouper avec d'autres identités (homonymes, par exemple).
+separer:
+
+# Nom affiché imposé pour une personne (clé : un de ses e-mails).
+noms:
+
+# Robots supplémentaires, non reconnus automatiquement (e-mails ou noms).
+robots:
