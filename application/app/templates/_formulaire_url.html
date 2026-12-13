@@ -1,0 +1,11 @@
+<form method="post" action="/analyses" class="row g-2 align-items-end">
+  <div class="col-md-7">
+    <label class="form-label small">Adresse d'un dépôt public</label>
+    <input class="form-control" name="depot" placeholder="https://github.com/proprietaire/nom" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small">Langue du rapport</label>
+    <select class="form-select" name="langue">{% for l in LANGUES %}<option>{{ l }}</option>{% endfor %}</select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Analyser</button></div>
+</form>

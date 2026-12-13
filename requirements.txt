@@ -1,0 +1,17 @@
+# Recherche
+pydriller
+lizard
+scikit-learn
+pandas
+matplotlib
+pyyaml
+python-dotenv
+openai
+# Application
+fastapi
+uvicorn[standard]
+jinja2
+sqlmodel
+httpx
+python-multipart
+itsdangerous

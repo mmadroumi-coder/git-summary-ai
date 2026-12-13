@@ -1,0 +1,152 @@
+[
+  {
+    "contributeur": "Rohit Nair",
+    "methode": "classique",
+    "exactitude": 2,
+    "completude": 2,
+    "nature": 2,
+    "qualite": 3,
+    "complexite": 3,
+    "justification": "Le résumé contient plusieurs inexactitudes factuelles : la répartition des types de commits est erronée (13 fonctionnalités, 3 tests, 3 refactorings alors que les commits montrent plus de refactorings et 4 tests), la liste des fichiers principaux est incomplète (absence de csv_lua/num_code.py, csv_lua/settings.py, etc.), et le nombre de commits de test est incorrect. Les métriques de qualité (longueur moyenne des messages, commits vagues) sont plausibles, mais l'évaluation de la complexité (complexité cyclomatique 8,4) n'est pas vérifiable et les lignes par commit sont approximatives. Globalement, le résumé omet des contributions importantes et présente une analyse superficielle."
+  },
+  {
+    "contributeur": "Rohit Nair",
+    "methode": "llm",
+    "exactitude": 4,
+    "completude": 2,
+    "nature": 3,
+    "qualite": 4,
+    "complexite": 4,
+    "justification": "Le résumé couvre correctement les tests d'addition, l'évolution initiale de Num et le module Helpers, mais omet des contributions majeures comme la classe Data, le parseur CSV, le module settings et la refonte de Num dans csv_lua. Quelques imprécisions : le commit de suppression du dossier num est présenté comme faisant partie de l'évolution, et les messages de commit ne sont pas tous descriptifs. L'évaluation de la qualité et de la complexité est globalement juste pour les parties décrites."
+  },
+  {
+    "contributeur": "DEEP MEHTA",
+    "methode": "classique",
+    "exactitude": 2,
+    "completude": 2,
+    "nature": 2,
+    "qualite": 2,
+    "complexite": 3,
+    "justification": "Le résumé contient plusieurs inexactitudes factuelles, notamment sur la répartition des types de commits (refactorisation et correction mal comptées) et sur la qualité des messages. Les contributions majeures comme l'ajout de workflows de documentation, de classes (sym, settings, row) et la refactorisation en csv_lua sont omises. Les métriques de complexité (cyclomatique) ne sont pas vérifiables à partir des commits fournis."
+  },
+  {
+    "contributeur": "Pritesh",
+    "methode": "classique",
+    "exactitude": 2,
+    "completude": 3,
+    "nature": 3,
+    "qualite": 2,
+    "complexite": 4,
+    "justification": "Le résumé présente des inexactitudes sur la répartition des types de commits (absence de commit docs, nombre de commits test surestimé) et sur la qualité des messages (plusieurs messages courts non identifiés). Les contributions majeures sont globalement couvertes mais des actions comme le revert et les refactorisations de déplacement ne sont pas explicitement mentionnées. Les métriques de complexité et de volume de code semblent en revanche plausibles."
+  },
+  {
+    "contributeur": "Aditya Khadse",
+    "methode": "llm",
+    "exactitude": 5,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé reflète fidèlement l'ensemble des commits fournis, couvrant la documentation, le CLI, le refactoring du cœur, le moteur de test et l'intégration continue. Les descriptions de la nature, de la qualité et de la complexité du travail sont précises et étayées par les changements observés dans les commits. Aucune contribution majeure n'est omise et les évaluations sont justes."
+  },
+  {
+    "contributeur": "DEEP MEHTA",
+    "methode": "llm",
+    "exactitude": 5,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé correspond exactement aux commits fournis : chaque fait cité (citation, README, workflows, modules, tests) est vérifiable et aucun apport significatif n'est manquant. La description de la nature du travail, l'appréciation de la qualité (messages clairs, dépendances, corrections, badges) et l'évaluation de la complexité (classe settings, algorithme de mode) sont justes et complètes."
+  },
+  {
+    "contributeur": "Anmol Lunavat",
+    "methode": "classique",
+    "exactitude": 1,
+    "completude": 2,
+    "nature": 1,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé contient de multiples erreurs factuelles : la répartition des types de commits (17 tests, 5 config/CI) est inversée par rapport aux commits réels où la configuration CI/CD domine ; la distribution des lignes modifiées (58 % tests) est fausse car les fichiers de tests sont très peu modifiés ; le nombre de fonctions modifiées (12) et la complexité cyclomatique (7.8) ne sont pas étayés et semblent surestimés. Les contributions principales (pipeline CI, classe Cols, fonction div, configuration Codecov) sont mal catégorisées ou omises."
+  },
+  {
+    "contributeur": "DEEP MEHTA",
+    "methode": "baseline",
+    "exactitude": 3,
+    "completude": 1,
+    "nature": 1,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé donne des statistiques globales approximatives (nombre de commits exact, mais lignes ajoutées/supprimées imprécises) sans décrire les contributions réelles (fichier CITATION, workflows CI, tests, classes sym/num, documentation). Les dimensions qualité et complexité sont marquées « non évaluée », ce qui pénalise la complétude et la nature du travail selon la grille."
+  },
+  {
+    "contributeur": "Aditya Khadse",
+    "methode": "classique",
+    "exactitude": 2,
+    "completude": 4,
+    "nature": 3,
+    "qualite": 3,
+    "complexite": 3,
+    "justification": "Le résumé contient plusieurs inexactitudes factuelles : la répartition des types de commits est erronée (ex. 9 tests au lieu de ~6, 2 docs au lieu de 4, 2 refactor au lieu de 6). Les métriques de qualité (longueur des messages, proportion de commits vagues) sont globalement correctes. La complexité est décrite avec des chiffres précis (complexité cyclomatique, nombre de fonctions) qui ne peuvent être vérifiés manuellement mais semblent plausibles. Les fichiers principaux cités omettent des modules fortement modifiés comme cols.py, data.py, num.py, sym.py, util.py."
+  },
+  {
+    "contributeur": "Rohit Nair",
+    "methode": "baseline",
+    "exactitude": 1,
+    "completude": 1,
+    "nature": 2,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé indique 23 commits alors qu'il y en a 20, et les totaux de lignes ajoutées/supprimées (193/88) ne correspondent pas aux sommes réelles (~225/+99). Les contributions majeures (implémentation de Num, helpers, Data, tests) ne sont pas décrites, seulement des agrégats imprécis. La nature du travail est à peine esquissée par des mots-clés génériques. Qualité et complexité sont marquées « non évaluée », ce qui vaut note 1 selon la grille."
+  },
+  {
+    "contributeur": "Aditya Khadse",
+    "methode": "baseline",
+    "exactitude": 5,
+    "completude": 1,
+    "nature": 1,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé est exact sur les métriques quantitatives (20 commits, 821/+402 lignes, 16 fichiers, mots-clés), mais omet totalement les contributions substantielles : création du CLI et du moteur de tests, refactorisation majeure des modules cœur (Num, Sym, Settings, Cols, Data, Row), implémentation du parsing CSV et des dataframes, ajout de type hints et documentation, configuration CI/CD, guide d'installation. Les dimensions 'qualité' et 'complexité' marquées 'non évaluée' reçoivent 1 selon la grille."
+  },
+  {
+    "contributeur": "Pritesh",
+    "methode": "llm",
+    "exactitude": 5,
+    "completude": 4,
+    "nature": 4,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé décrit fidèlement les contributions principales (module addition, classe Num, data.py) et les faits sont exacts. Cependant, il omet le commit de revert, le refactor de la classe Num (renommage, changement de signature) et certains tests unitaires pour Num, ce qui réduit la complétude et la description de la nature du travail. La qualité et la complexité sont bien évaluées."
+  },
+  {
+    "contributeur": "Anmol Lunavat",
+    "methode": "baseline",
+    "exactitude": 5,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé reflète fidèlement les 34 commits, les 12 fichiers modifiés et les mots-clés dominants (coverage, testing, actions, codecov, badge). Les contributions majeures (configuration CI/CD GitHub Actions, couverture de code, badges, nettoyage de code mort, amélioration de sym_code et création de la classe Cols) sont toutes mentionnées. Les dimensions qualité et complexité ne sont pas évaluées dans le résumé, elles reçoivent donc la note minimale."
+  },
+  {
+    "contributeur": "Pritesh",
+    "methode": "baseline",
+    "exactitude": 2,
+    "completude": 1,
+    "nature": 1,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé indique 17 commits alors que 16 sont fournis, et omet des contributions majeures comme la réversion du commit initial, la résolution de conflits de fusion, le développement de la classe Num (échantillonnage réservoir, percentiles) et le refactoring vers csv_lua. Les mots-clés sont réducteurs et ne décrivent pas la nature réelle du travail (setup, revert, statistical class, data processing). Les dimensions qualité et complexité sont marquées « non évaluée », ce qui leur attribue automatiquement la note 1."
+  },
+  {
+    "contributeur": "Anmol Lunavat",
+    "methode": "llm",
+    "exactitude": 5,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 4,
+    "complexite": 5,
+    "justification": "Le résumé reflète fidèlement les commits principaux, couvrant la configuration, le CI/CD, la documentation et les améliorations algorithmiques. Les messages de commit sont globalement descriptifs pour les changements majeurs, bien que de nombreux commits de correction du workflow soient plus succincts. La complexité des refactorings (Cols, entropie) est bien identifiée."
+  }
+]

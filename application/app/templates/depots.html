@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1 class="h4 mb-3">Choisir un dépôt à analyser</h1>
+<div class="card mb-4"><div class="card-body">{% include "_formulaire_url.html" %}</div></div>
+
+{% if analyses %}
+<h2 class="h6 text-secondary">Mes dernières analyses</h2>
+<ul class="list-group mb-4">
+  {% for a in analyses %}
+  <li class="list-group-item d-flex justify-content-between">
+    <a href="/analyses/{{ a.id }}">{{ a.depot }}</a>
+    <span class="small text-secondary">{{ a.debut.strftime('%d/%m %H:%M') }} · {{ a.statut }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h2 class="h6 text-secondary">Mes dépôts GitHub</h2>
+{% if erreur %}<div class="alert alert-warning">{{ erreur }}</div>{% endif %}
+<div class="list-group">
+  {% for d in depots %}
+  <form method="post" action="/analyses" class="list-group-item d-flex align-items-center gap-2">
+    <input type="hidden" name="depot" value="{{ d.full_name }}">
+    <div class="me-auto">
+      <span class="fw-semibold">{{ d.full_name }}</span>
+      {% if d.private %}<span class="badge text-bg-secondary ms-1">privé</span>{% endif %}
+      <div class="small text-secondary">{{ d.description or "" }}</div>
+    </div>
+    <select class="form-select form-select-sm w-auto" name="langue">{% for l in LANGUES %}<option>{{ l }}</option>{% endfor %}</select>
+    <button class="btn btn-sm btn-primary">Analyser</button>
+  </form>
+  {% else %}
+  <div class="list-group-item text-secondary">Aucun dépôt trouvé.</div>
+  {% endfor %}
+</div>
+{% endblock %}

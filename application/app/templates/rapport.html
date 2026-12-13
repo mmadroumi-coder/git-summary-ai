@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block titre %}Rapport · {{ a.depot }}{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-1">Rapport : <a href="https://github.com/{{ a.depot }}" target="_blank">{{ a.depot }}</a></h1>
+    <div class="small text-secondary">{{ a.nb_commits }} commits utiles · {{ cartes|length }} contributeurs ·
+      rapport en {{ a.langue }} · {{ a.configuration }}</div>
+  </div>
+</div>
+
+<!-- F6 : indicateurs et graphiques -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h6">Commits par contributeur</h2><canvas id="g-commits" height="220"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h6">Lignes ajoutées et supprimées</h2><canvas id="g-lignes" height="220"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h6">Score de confiance (0 à 1)</h2><canvas id="g-confiance" height="220"></canvas></div></div></div>
+</div>
+
+<div class="alert alert-light border small">
+  <strong>Lire le rapport.</strong> Chaque affirmation est liée aux commits qui la prouvent.
+  Les affirmations <span class="text-danger fw-semibold">en rouge</span> n'ont pas été confirmées par le vérificateur.
+  Score de confiance = 0,6 × taux de vérification + 0,4 × taux de lecture ; en dessous de {{ seuil }},
+  le résumé est <span class="badge text-bg-warning">à vérifier en priorité</span>.
+</div>
+
+<!-- F5, F7, F8 : un rapport par contributeur -->
+{% for c in cartes %}
+{% set r = c.r %}
+<div class="card mb-4" id="resume-{{ r.id }}">
+  <div class="card-header bg-white d-flex flex-wrap align-items-center gap-2">
+    <h2 class="h5 mb-0 me-auto">{{ r.contributeur }}</h2>
+    {% if c.a_verifier %}<span class="badge text-bg-warning">⚠ À vérifier en priorité</span>{% endif %}
+    <span class="badge {{ 'text-bg-success' if not c.a_verifier else 'text-bg-light border' }}">
+      Confiance {{ "%.2f"|format(r.score_confiance) }}</span>
+    <span class="badge text-bg-light border">{{ r.statut_validation }}</span>
+  </div>
+  <div class="card-body">
+    <div class="row small text-secondary mb-3 g-2">
+      <div class="col-auto">{{ c.ind.commits }} commits</div>
+      <div class="col-auto">+{{ c.ind.lignes_ajoutees }} / −{{ c.ind.lignes_supprimees }} lignes</div>
+      <div class="col-auto">{{ c.ind.fichiers }} fichiers</div>
+      <div class="col-auto">du {{ c.ind.debut }} au {{ c.ind.fin }}</div>
+      <div class="col-auto">vérification {{ (r.taux_verification * 100)|round|int }} % ·
+        lecture {{ (r.taux_lecture * 100)|round|int }} %</div>
+      <div class="col-12">Types de commits :
+        {% for t, n in c.ind.types_commits.items() %}{{ t }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}
+        · Lignes : {% for t, n in c.ind.lignes_par_categorie.items() %}{{ t }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
+    </div>
+
+    <div class="row g-3">
+      {% for titre, affs in c.dimensions %}
+      <div class="col-lg-4">
+        <h3 class="h6">{{ titre }}</h3>
+        <ul class="affirmations">
+          {% for item in affs %}
+          <li class="{{ '' if item.x.confirmee else 'text-danger' }}">
+            {{ item.x.texte }}
+            {% for h in item.commits %}<a class="commit" href="https://github.com/{{ a.depot }}/commit/{{ h }}" target="_blank">{{ h }}</a>{% endfor %}
+            {% if not item.x.confirmee %}<div class="small">Non confirmée : {{ item.x.raison }}</div>{% endif %}
+          </li>
+          {% else %}<li class="text-secondary">Rien de notable.</li>{% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+
+    <details class="mt-3">
+      <summary class="fw-semibold">Valider, corriger ou rejeter ce résumé</summary>
+      <form method="post" action="/resumes/{{ r.id }}/validation" class="mt-3">
+        <div class="mb-2">
+          {% for v, libelle in [("valider", "Valider"), ("corriger", "Corriger"), ("rejeter", "Rejeter")] %}
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="decision" value="{{ v }}" id="d-{{ r.id }}-{{ v }}" {% if loop.first %}checked{% endif %}>
+            <label class="form-check-label" for="d-{{ r.id }}-{{ v }}">{{ libelle }}</label>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label small">Type d'erreur (si correction ou rejet)</label>
+            <select class="form-select form-select-sm" name="type_erreur">
+              {% for t in TYPES_ERREUR %}<option>{{ t }}</option>{% endfor %}</select>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small">Commentaire</label>
+            <input class="form-control form-control-sm" name="commentaire">
+          </div>
+          <div class="col-12">
+            <label class="form-label small">Résumé corrigé (si correction)</label>
+            <textarea class="form-control form-control-sm" name="resume_corrige" rows="6">{{ c.texte }}</textarea>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-primary mt-2">Enregistrer la décision</button>
+      </form>
+    </details>
+  </div>
+</div>
+{% endfor %}
+
+<script>
+  const g = {{ graphiques|tojson }};
+  const BLEU = "#257de0", ORANGE = "#f47230";
+  const commun = {responsive: true, plugins: {legend: {display: false}},
+                  scales: {x: {grid: {display: false}}, y: {beginAtZero: true, grid: {color: "#eeeeee"}}}};
+  const barre = {borderRadius: 4, borderSkipped: "start", maxBarThickness: 28};
+  new Chart(document.getElementById("g-commits"), {type: "bar",
+    data: {labels: g.noms, datasets: [{label: "Commits", data: g.commits, backgroundColor: BLEU, ...barre}]},
+    options: commun});
+  new Chart(document.getElementById("g-lignes"), {type: "bar",
+    data: {labels: g.noms, datasets: [
+      {label: "Lignes ajoutées", data: g.ajouts, backgroundColor: BLEU, ...barre},
+      {label: "Lignes supprimées", data: g.suppressions, backgroundColor: ORANGE, ...barre}]},
+    options: {...commun, plugins: {legend: {display: true, position: "bottom"}}}});
+  new Chart(document.getElementById("g-confiance"), {type: "bar",
+    data: {labels: g.noms, datasets: [{label: "Score de confiance", data: g.confiance, backgroundColor: BLEU, ...barre}]},
+    options: {...commun, scales: {...commun.scales, y: {min: 0, max: 1, grid: {color: "#eeeeee"}}}}});
+</script>
+{% endblock %}

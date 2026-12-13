@@ -1,0 +1,23 @@
+# Clés secrètes (jamais sur GitHub)
+.env
+cles.txt
+
+# Environnement virtuel Python
+.venv/
+
+# Fichiers temporaires de Python et de Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Données recréables à tout moment
+recherche/donnees/depots/
+recherche/donnees/extraits/
+
+# Base SQLite de l'application
+application/donnees/
+
+# Fichiers d'outils (VS Code, extensions, système)
+.vscode/
+.github/modernize/
+Thumbs.db

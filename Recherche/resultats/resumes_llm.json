@@ -1,0 +1,674 @@
+{
+  "Anmol Lunavat": {
+    "branche": "lots puis synthèse",
+    "appels_analyste": 3,
+    "appels_verificateur": 2,
+    "lignes_envoyees": 467,
+    "lignes_totales": 467,
+    "taux_verification": 1.0,
+    "taux_lecture": 1.0,
+    "score_confiance": 1.0,
+    "affirmations": [
+      {
+        "dimension": "nature",
+        "texte": "Création du fichier .gitignore pour exclure les artefacts de build, de test et d'environnement.",
+        "commits": [
+          "f7a3c50"
+        ],
+        "id": 1,
+        "confirmee": true,
+        "raison": "Le commit f7a3c50 ajoute le fichier .gitignore contenant des entrées pour les fichiers compilés, les rapports de test/couverture et les environnements virtuels."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Mise en place d’un workflow GitHub Actions exécutant les tests unitaires, générant un rapport de couverture et ajoutant des badges CI.",
+        "commits": [
+          "f0478b9",
+          "80f81a3",
+          "b4e0ddc",
+          "1b409c7",
+          "0b03cce",
+          "4a10fc7",
+          "07b043b",
+          "41dbffb",
+          "a095c74"
+        ],
+        "id": 2,
+        "confirmee": true,
+        "raison": "Les commits cités montrent la création du workflow (f0478b9) et l'ajout itératif de jobs pour la couverture de code (80f81a3, b4e0ddc, 1b409c7, 0b03cce, 4a10fc7, 07b043b, 41dbffb, a095c74), confirmant la mise en place des tests et de la génération de rapports."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Ajout de badges (workflow unit test, DOI Zenodo, Codecov) et mise à jour du README pour améliorer la visibilité du projet.",
+        "commits": [
+          "a474bbc",
+          "659bc22",
+          "2017bcb",
+          "ba3c490"
+        ],
+        "id": 3,
+        "confirmee": true,
+        "raison": "Les commits a474bbc (badge workflow), 659bc22 et 2017bcb (badge DOI Zenodo) et ba3c490 (badge Codecov) ajoutent bien ces badges au README.md."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Ajout de la classe Cols dans le module csv_lua pour gérer les résumés de colonnes.",
+        "commits": [
+          "e46fb61"
+        ],
+        "id": 4,
+        "confirmee": true,
+        "raison": "Le commit e46fb61 crée le fichier csv_lua/cols.py contenant la définition de la classe Cols qui gère les résumés de colonnes (Num/Sym)."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Réécriture de la classe Cols en passant de listes à des dictionnaires, modifiant la logique d’indexation des colonnes.",
+        "commits": [
+          "db3336a"
+        ],
+        "id": 5,
+        "confirmee": true,
+        "raison": "Le commit db3336a modifie csv_lua/cols.py en remplaçant les listes ([]) par des dictionnaires ({}) pour les attributs all, x et y, et adapte la logique d'indexation."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Extension du module sym_code avec une fonction div calculant l’entropie de Shannon et amélioration de la fonction mode.",
+        "commits": [
+          "c641f12"
+        ],
+        "id": 6,
+        "confirmee": true,
+        "raison": "Le commit c641f12 ajoute bien la fonction `div` calculant l'entropie (via `math.log2`) et modifie la fonction `mode` dans `csv_lua/sym_code.py`."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Implémentation de l’entropie (calcul logarithmique) et optimisation de mode en temps linéaire en parcourant les éléments une seule fois.",
+        "commits": [
+          "c641f12"
+        ],
+        "id": 7,
+        "confirmee": true,
+        "raison": "Le commit c641f12 implémente l'entropie avec `math.log2` et remplace le tri par une boucle unique pour `mode`, ce qui correspond à une complexité linéaire."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Messages de commit explicites et descriptifs, reflétant clairement les actions réalisées.",
+        "commits": [
+          "e46fb61",
+          "c641f12",
+          "07b043b",
+          "41dbffb",
+          "58f9a15"
+        ],
+        "id": 8,
+        "confirmee": true,
+        "raison": "Les messages des commits cités (ex: 'Removed unused code, added div function...', 'fix spelling mistake', 'Adding class for columns') sont explicites et décrivent les actions réalisées."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Suppression du code mort (test addition_test.py et module addition_code) et mise à jour du requirements.txt pour retirer la dépendance numpy.",
+        "commits": [
+          "c641f12"
+        ],
+        "id": 9,
+        "confirmee": true,
+        "raison": "Le commit c641f12 supprime bien `addition_code`, `test/addition_test.py` et retire `numpy` de `requirements.txt`."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Correction d’un bug de comparaison dans sym_code (« is not '?' » → « != '?' ») et correction du chemin erroné dans la configuration Codecov (« cvs_lua » → « csv_lua »).",
+        "commits": [
+          "c641f12",
+          "f7077c6"
+        ],
+        "id": 10,
+        "confirmee": true,
+        "raison": "Le commit c641f12 corrige `is not '?'` en `!= '?'` et le commit f7077c6 corrige `cvs_lua` en `csv_lua` dans la configuration Codecov."
+      }
+    ],
+    "duree_s": 42
+  },
+  "Pritesh": {
+    "branche": "appel unique",
+    "appels_analyste": 1,
+    "appels_verificateur": 1,
+    "lignes_envoyees": 344,
+    "lignes_totales": 344,
+    "taux_verification": 1.0,
+    "taux_lecture": 1.0,
+    "score_confiance": 1.0,
+    "affirmations": [
+      {
+        "dimension": "nature",
+        "texte": "Ajout initial du module d'addition avec script d'installation, dépendances et test unitaire.",
+        "commits": [
+          "d2ef152"
+        ],
+        "id": 1,
+        "confirmee": true,
+        "raison": "Le commit d2ef152 ajoute bien Addition/__init__.py, setup.py, requirements.txt et test/addition_test.py."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Réintroduction du même module d'addition dans le répertoire code avec test associé.",
+        "commits": [
+          "e58cd0b"
+        ],
+        "id": 2,
+        "confirmee": true,
+        "raison": "Le commit e58cd0b ajoute code/__init__.py (contenant la classe Addition), setup.py et test/addition_test.py."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Les messages de commit décrivent clairement les ajouts (ex. « Adding setup.py, addition init file and one test case »).",
+        "commits": [
+          "d2ef152",
+          "e58cd0b"
+        ],
+        "id": 3,
+        "confirmee": true,
+        "raison": "Les messages des commits d2ef152 ('Adding setup.py...') et e58cd0b ('Contains addition program...') décrivent clairement les ajouts."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Ajout de tests unitaires pour la classe Addition, incluant un scénario de non‑égalité.",
+        "commits": [
+          "e58cd0b",
+          "a707958"
+        ],
+        "id": 4,
+        "confirmee": true,
+        "raison": "Le commit e58cd0b ajoute le test initial et a707958 modifie le test pour inclure assertNotEqual (scénario de non-égalité)."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Implémentation de la classe Num avec les méthodes add, div, mid et la fonction per, intégrant une logique statistique.",
+        "commits": [
+          "16535a1",
+          "d0bd9e0",
+          "d58455c"
+        ],
+        "id": 5,
+        "confirmee": true,
+        "raison": "Les commits 16535a1 (add), d0bd9e0 (div, mid) et d58455c (per) implémentent ces méthodes dans la classe Num avec logique statistique (percentiles)."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Gestion de conflits de fusion et refactorisation du code Num, incluant la suppression de code redondant.",
+        "commits": [
+          "72ab9ca"
+        ],
+        "id": 6,
+        "confirmee": true,
+        "raison": "Le commit 72ab9ca supprime les marqueurs de conflit et le code redondant (doublons de méthodes) dans num/num.py."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Migration du code Num du répertoire num vers csv_lua, création du fichier csv_lua/num_code.py.",
+        "commits": [
+          "63c31f1",
+          "3097ba0"
+        ],
+        "id": 7,
+        "confirmee": true,
+        "raison": "Le commit 63c31f1 crée csv_lua/num_code.py et 3097ba0 supprime le dossier num/, confirmant la migration."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Correction de bugs dans la méthode add (incrémentation correcte de n) et suppression de commentaires de debug.",
+        "commits": [
+          "53dfe14",
+          "5e7a29f"
+        ],
+        "id": 8,
+        "confirmee": true,
+        "raison": "Le commit 53dfe14 corrige 'self.n=n+1' en 'self.n=self.n+1' et 5e7a29f supprime les print de debug."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Extension du module data.py avec les fonctions add, temp, push, stats et intégration des utilitaires CSV.",
+        "commits": [
+          "64d151d",
+          "0faa6e6",
+          "88bec59"
+        ],
+        "id": 9,
+        "confirmee": true,
+        "raison": "Les commits 64d151d (add, temp, push), 0faa6e6 (stats) et 88bec59 (import utilitaires) étendent data.py comme décrit."
+      }
+    ],
+    "duree_s": 46
+  },
+  "DEEP MEHTA": {
+    "branche": "lots puis synthèse",
+    "appels_analyste": 3,
+    "appels_verificateur": 2,
+    "lignes_envoyees": 276,
+    "lignes_totales": 276,
+    "taux_verification": 0.583,
+    "taux_lecture": 1.0,
+    "score_confiance": 0.75,
+    "affirmations": [
+      {
+        "dimension": "nature",
+        "texte": "Ajout du fichier CITATION.cff pour permettre la citation officielle du dépôt.",
+        "commits": [
+          "1b24216"
+        ],
+        "id": 1,
+        "confirmee": false,
+        "raison": ""
+      },
+      {
+        "dimension": "nature",
+        "texte": "Mise à jour du README incluant description du projet, badge de test, mention de licence, référence au code de conduite, citation, lien et badge vers la documentation.",
+        "commits": [
+          "b23e44b",
+          "04ef693",
+          "86de147",
+          "1621502",
+          "2b9b030",
+          "a72d83e",
+          "d02203b",
+          "915e218"
+        ],
+        "id": 2,
+        "confirmee": false,
+        "raison": ""
+      },
+      {
+        "dimension": "nature",
+        "texte": "Configuration du workflow GitHub Actions pour les tests unitaires : déclencheurs sur push, pull‑request et workflow_dispatch, installation de Python, installation des dépendances et exécution de pytest.",
+        "commits": [
+          "e991eb4",
+          "3df4020",
+          "d9fa3f7",
+          "1621502",
+          "ead98e5",
+          "abe556b"
+        ],
+        "id": 3,
+        "confirmee": false,
+        "raison": ""
+      },
+      {
+        "dimension": "nature",
+        "texte": "Ajout d’un workflow dédié à la génération et au déploiement automatisé de la documentation avec pdoc3 et Azure Static Web Apps.",
+        "commits": [
+          "e68b8ba"
+        ],
+        "id": 4,
+        "confirmee": false,
+        "raison": ""
+      },
+      {
+        "dimension": "nature",
+        "texte": "Introduction de nouveaux modules Python (sym_code/code.py, csv_lua/settings.py, csv_lua/row.py) pour le traitement CSV et la gestion des paramètres.",
+        "commits": [
+          "51e213b",
+          "a4439e0",
+          "3cdd9a4"
+        ],
+        "id": 5,
+        "confirmee": false,
+        "raison": ""
+      },
+      {
+        "dimension": "nature",
+        "texte": "Ajout de tests unitaires couvrant l’addition, la classe sym et la classe settings, avec création du fichier csv_lua_test.py.",
+        "commits": [
+          "f76f278",
+          "1621502",
+          "51e213b",
+          "b826ad3",
+          "ead98e5"
+        ],
+        "id": 6,
+        "confirmee": true,
+        "raison": "Les commits montrent l'ajout de tests pour addition (1621502, f76f278), la classe sym (51e213b, b826ad3) et la classe settings (a4439e0, b826ad3), ainsi que la création du fichier test/csv_lua_test.py dans b826ad3."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Messages de commit explicites et descriptifs, reflétant clairement le but de chaque modification (citation, README, workflow, etc.).",
+        "commits": [
+          "1b24216",
+          "b23e44b",
+          "e991eb4",
+          "2b9b030",
+          "a72d83e",
+          "d02203b",
+          "915e218",
+          "abe556b"
+        ],
+        "id": 7,
+        "confirmee": true,
+        "raison": "Les messages des commits cités (ex: 'Adding citation...', 'Update README to add description...', 'Update unit test workflow') sont explicites et décrivent clairement les modifications apportées."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Ajout de la dépendance pytest dans requirements.txt et mise à jour de setup.py pour garantir la reproductibilité de l’environnement de test.",
+        "commits": [
+          "f76f278",
+          "ead98e5"
+        ],
+        "id": 8,
+        "confirmee": true,
+        "raison": "Le commit f76f278 ajoute 'pytest' dans requirements.txt et le commit ead98e5 modifie setup.py pour inclure 'pytest' dans install_requires."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Correction et simplification du code de la classe sym (utilisation de dict.get avec valeur par défaut et correction de la comparaison) ainsi que amélioration de la logique de comptage de mode.",
+        "commits": [
+          "864a23e",
+          "a4439e0"
+        ],
+        "id": 9,
+        "confirmee": true,
+        "raison": "Le commit a4439e0 remplace la logique conditionnelle par 'self._has.get(v,0) + 1' et corrige la comparaison '!=' par 'is not', simplifiant ainsi le code de la classe sym."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Utilisation d’un badge de documentation conforme aux conventions shields.io et inclusion du lien vers la documentation dans le README.",
+        "commits": [
+          "915e218"
+        ],
+        "id": 10,
+        "confirmee": true,
+        "raison": "Le commit 915e218 remplace le lien texte par un badge shields.io ('img.shields.io/badge/...') pointant vers la documentation."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Implémentation de la classe settings avec un dictionnaire de configuration et des méthodes d’accès, introduisant une logique métier non triviale.",
+        "commits": [
+          "a4439e0"
+        ],
+        "id": 11,
+        "confirmee": true,
+        "raison": "Le commit a4439e0 ajoute le fichier csv_lua/settings.py contenant la classe settings avec un dictionnaire de configuration et des méthodes d'accès (get/set)."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Ajout de la logique de comptage de mode dans la classe sym, représentant une logique algorithmique supplémentaire.",
+        "commits": [
+          "51e213b"
+        ],
+        "id": 12,
+        "confirmee": true,
+        "raison": "Le commit 51e213b introduit la méthode 'mid' dans la classe sym qui calcule le mode en triant le dictionnaire des occurrences, représentant une logique algorithmique de comptage."
+      }
+    ],
+    "duree_s": 100
+  },
+  "Rohit Nair": {
+    "branche": "appel unique",
+    "appels_analyste": 1,
+    "appels_verificateur": 1,
+    "lignes_envoyees": 281,
+    "lignes_totales": 281,
+    "taux_verification": 1.0,
+    "taux_lecture": 1.0,
+    "score_confiance": 1.0,
+    "affirmations": [
+      {
+        "dimension": "nature",
+        "texte": "Ajout de plusieurs tests unitaires pour la fonction d'addition dans le répertoire test.",
+        "commits": [
+          "a8cacd8",
+          "bcce08a"
+        ],
+        "id": 1,
+        "confirmee": true,
+        "raison": "Les commits a8cacd8 et bcce08a montrent l'ajout et la modification de tests unitaires pour la classe Addition dans le fichier test/addition_test.py."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Création et évolution de la classe Num (gestion de flux de nombres, méthodes add, nums, div, mid).",
+        "commits": [
+          "809b22d",
+          "5800254",
+          "f2db959",
+          "bf05a55",
+          "e1029bf",
+          "d2c619e",
+          "0aaa1fb"
+        ],
+        "id": 2,
+        "confirmee": true,
+        "raison": "La séquence de commits (809b22d à 0aaa1fb) documente la création initiale de la classe Num, l'ajout des méthodes (init, nums, add, div, mid) et sa suppression finale."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Implémentation d'un module d'aide (Helpers) contenant la fonction de percentile et migration des méthodes o/oo depuis num_code.",
+        "commits": [
+          "f6b1b18",
+          "10d8574"
+        ],
+        "id": 3,
+        "confirmee": true,
+        "raison": "Le commit f6b1b18 crée le module helpers_code.py avec la fonction per, et le commit 10d8574 montre la migration des appels vers ce nouveau module (remplacement des méthodes locales par helper.per)."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Les messages de commit sont généralement courts et descriptifs (ex. « Adding new test cases », « Initial Commit »).",
+        "commits": [
+          "a8cacd8",
+          "809b22d"
+        ],
+        "id": 4,
+        "confirmee": true,
+        "raison": "Les messages des commits cités sont effectivement courts et descriptifs : 'Adding new test cases' (a8cacd8) et 'Initial Commit' (809b22d)."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Nettoyage du code en supprimant les impressions et le code commenté, améliorant la lisibilité.",
+        "commits": [
+          "eeccb5a",
+          "3a91a17",
+          "6d4bb6a"
+        ],
+        "id": 5,
+        "confirmee": true,
+        "raison": "Les commits eeccb5a et 3a91a17 suppriment des instructions print, et le commit 6d4bb6a supprime du code commenté (en le décommentant/activant), ce qui correspond au nettoyage décrit."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Présence de bugs évidents (variables non définies comme n, the[nums] et import manquant de random) dans la classe Num.",
+        "commits": [
+          "d2c619e",
+          "0aaa1fb"
+        ],
+        "id": 6,
+        "confirmee": true,
+        "raison": "Le code ajouté dans d2c619e contient bien 'self.n=n+1' (n non défini), 'the[nums]' (the non défini) et utilise 'random' sans import visible dans le diff, confirmant la présence de bugs évidents."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Implémentation d'une logique d'ajout conditionnel avec mise à jour dynamique du min, max et tri différé dans Num.",
+        "commits": [
+          "d2c619e",
+          "0aaa1fb"
+        ],
+        "id": 7,
+        "confirmee": true,
+        "raison": "La méthode add dans d2c619e met à jour self.lo et self.hi dynamiquement et gère le tri via le flag isSorted (tri différé dans nums), confirmant la logique décrite."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Développement d'une fonction de percentile (per) dans Helpers, utilisée ensuite pour calculer div et mid.",
+        "commits": [
+          "f6b1b18",
+          "10d8574"
+        ],
+        "id": 8,
+        "confirmee": true,
+        "raison": "Le commit f6b1b18 implémente per dans Helpers, et le commit 10d8574 montre que les méthodes div et mid de Num utilisent désormais self.help.per."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Création d'un parseur CSV qui lit un fichier, convertit chaque champ et applique une fonction callback.",
+        "commits": [
+          "051f84e",
+          "76aeaef"
+        ],
+        "id": 9,
+        "confirmee": true,
+        "raison": "Le commit 051f84e ajoute la fonction csv qui lit un fichier, convertit les champs (coerce) et applique une fonction callback (function(t)), et 76aeaef montre son utilisation."
+      }
+    ],
+    "duree_s": 29
+  },
+  "Aditya Khadse": {
+    "branche": "lots puis synthèse",
+    "appels_analyste": 6,
+    "appels_verificateur": 9,
+    "lignes_envoyees": 1219,
+    "lignes_totales": 1223,
+    "taux_verification": 0.909,
+    "taux_lecture": 0.997,
+    "score_confiance": 0.944,
+    "affirmations": [
+      {
+        "dimension": "nature",
+        "texte": "Ajout de badges de statut dans le README, création du fichier INSTALL.md et du fichier requirements‑dev.txt pour documenter l’installation et les outils de développement.",
+        "commits": [
+          "7f08761",
+          "01f1bbc",
+          "4ca3f60",
+          "2a1b9bb"
+        ],
+        "id": 1,
+        "confirmee": true,
+        "raison": "Les commits 7f08761 et 01f1bbc ajoutent des badges au README, 4ca3f60 crée INSTALL.md et 2a1b9bb crée requirements-dev.txt, confirmant l'ensemble de l'affirmation."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Mise en place d’un script CLI (cli.py) avec parsing avancé, aide dynamique basée sur les paramètres du projet et gestion explicite des erreurs et options multiples.",
+        "commits": [
+          "eeeb736",
+          "f3e485d",
+          "6089aa7",
+          "17d4330"
+        ],
+        "id": 2,
+        "confirmee": true,
+        "raison": "Les commits montrent la création (eeeb736) et l'évolution (f3e485d, 17d4330/6089aa7) de cli.py. On y voit un parsing manuel des arguments (sys.argv), une aide dynamique utilisant les valeurs de settings (f-string avec settings.settings), et une gestion des erreurs (exit(1), messages sur stderr pour arguments incomplets ou inconnus)."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Refactorisation des classes Num et Sym : changement du stockage interne, nouvelles signatures, ajout de docstrings et mise à jour de la logique d’insertion et de tri.",
+        "commits": [
+          "8aa7b42",
+          "f3e485d"
+        ],
+        "id": 3,
+        "confirmee": true,
+        "raison": "Les commits 8aa7b42 et f3e485d montrent bien le changement de stockage de `dict` à `list` dans Num, le renommage des classes `num`/`sym` en `Num`/`Sym`, l'ajout de docstrings, et la modification de la logique d'insertion (append vs indexation) et de tri."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Réécriture du module settings : passage à un dictionnaire mutable, ajout d’un mécanisme de seed aléatoire reproductible et renommage de la clé `to_run` en `eg`.",
+        "commits": [
+          "8aa7b42",
+          "f3e485d",
+          "17d4330"
+        ],
+        "id": 4,
+        "confirmee": true,
+        "raison": "Le commit f3e485d remplace la classe par un dictionnaire mutable et ajoute `update_seed`. Le commit 17d4330 renomme la clé `to_run` en `eg`. Le commit 8aa7b42 introduit l'import random et le seed initial, confirmant l'ensemble des changements décrits."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Création du moteur de tests (module test_engine avec la classe TestSuite) et intégration de ce moteur dans le CLI pour exécuter les tests de façon centralisée.",
+        "commits": [
+          "f625d18",
+          "ecbeec8",
+          "306d39e",
+          "98fc551",
+          "6089aa7"
+        ],
+        "id": 5,
+        "confirmee": true,
+        "raison": "Les commits f625d18 et ecbeec8 ajoutent le fichier csv_lua/test_engine.py contenant la classe TestSuite. Les commits 306d39e et 98fc551 montrent la mise à jour des tests pour utiliser cette classe. Le commit 6089aa7 modifie cli.py pour intégrer l'exécution des tests via ce moteur (changement des arguments et importations)."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Refactorisation majeure des modules cœur du projet (cols, data, num, row, sym, util) ainsi que l’ajout de tests unitaires et d’un fichier CSV de test pour la lecture et les statistiques.",
+        "commits": [
+          "07733d2",
+          "e418acd"
+        ],
+        "id": 6,
+        "confirmee": true,
+        "raison": "Les commits montrent des modifications substantielles (refactorisation) dans cols.py, data.py, num.py, row.py, sym.py et util.py. Le commit 07733d2 ajoute des tests unitaires dans test/csv_lua_test.py et référence explicitement l'ajout d'un fichier CSV de test (auto93.csv) dans son message et le code de test."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Messages de commit explicites décrivant clairement chaque changement, conformité aux standards de linting, suppression des imports inutilisés et amélioration de la lisibilité grâce à des noms de variables explicites.",
+        "commits": [
+          "7f08761",
+          "01f1bbc",
+          "4ca3f60",
+          "eeeb736",
+          "8aa7b42",
+          "f3e485d",
+          "ea6114a"
+        ],
+        "id": 7,
+        "confirmee": false,
+        "raison": "Bien que les commits montrent des corrections de lint (f3e485d), la suppression d'un import inutilisé (ea6114a) et des renamings de variables (f3e485d), l'affirmation est trop large et inexacte. Les messages de commit ne décrivent pas systématiquement 'chaque changement' avec la précision décrite (ex: 'Add badges' est vague par rapport à la description attendue). De plus, l'affirmation implique que ces caractéristiques s'appliquent à l'ensemble des commits cités, or certains (comme 01f1bbc ou 4ca3f60) sont des ajouts de documentation sans lien direct avec le linting ou la lisibilité du code source, et les messages ne sont pas uniformément explicites sur les détails techniques comme demandé."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Enrichissement du code avec des docstrings, des annotations de type, des assertions personnalisées et une documentation interne qui améliore la robustesse et la maintenabilité.",
+        "commits": [
+          "f3e485d",
+          "ecbeec8",
+          "306d39e",
+          "98fc551",
+          "e418acd",
+          "b123c4b"
+        ],
+        "id": 8,
+        "confirmee": true,
+        "raison": "Les commits fournis confirment l'ajout de docstrings (ex: f3e485d, e418acd), d'annotations de type (ex: e418acd, b123c4b) et de documentation interne (README.md dans e418acd). Bien que le terme 'assertions personnalisées' soit ambigu, la refonte du moteur de test (ecbeec8) et l'utilisation de méthodes d'assertion spécifiques (306d39e) soutiennent l'amélioration de la robustesse et de la maintenabilité décrite."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Restructuration et renommage des tests unitaires, adoption du nouveau moteur de tests, amélioration de la couverture et de la clarté des cas de test.",
+        "commits": [
+          "eeeb736",
+          "f3e485d",
+          "07733d2"
+        ],
+        "id": 9,
+        "confirmee": true,
+        "raison": "Les commits montrent le renommage des classes de tests (csv_lua_test -> CsvLuaTests), la restructuration des méthodes (test1 -> test_sym, etc.), l'ajout d'une CLI pour exécuter les tests (cli.py), et l'ajout de nouveaux cas de test (test_csv_read, test_data) améliorant la couverture."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Implémentation de fonctions avancées (percentile générique, tri différé, gestion du seed reproductible) et d’un parsing d’arguments en boucle, ainsi que d’un moteur de tests complet capable de gérer crashes et restauration d’état.",
+        "commits": [
+          "8aa7b42",
+          "f3e485d",
+          "17d4330",
+          "ecbeec8"
+        ],
+        "id": 10,
+        "confirmee": true,
+        "raison": "Les commits cités confirment l'implémentation du percentile générique (f3e485d dans util.py), la gestion du seed reproductible (8aa7b42 et f3e485d dans settings.py), le tri différé (8aa7b42 dans num_code.py avec `self._has.sort()`), le parsing d'arguments en boucle (17d4330 et f3e485d dans cli.py) et le moteur de tests gérant les crashes et la restauration d'état (ecbeec8 dans test_engine.py avec `deepcopy` et gestion des exceptions)."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Mise à jour du workflow GitHub Actions pour exécuter le CLI avec l’option « -e all », intégrant le nouveau flux d’exécution du projet et assurant la continuité de l’intégration continue.",
+        "commits": [
+          "6a42f45",
+          "93078da"
+        ],
+        "id": 11,
+        "confirmee": true,
+        "raison": "Les commits 6a42f45 et 93078da montrent la modification du fichier `.github/workflows/unit-test.yml` pour remplacer l'exécution de pytest par `python cli.py -e all`, ce qui correspond exactement à l'affirmation."
+      }
+    ],
+    "duree_s": 368
+  }
+}

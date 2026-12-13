@@ -1,0 +1,49 @@
+# Configuration de l'analyse dans l'application (mêmes réglages que la recherche, version générale)
+
+min_commits: 3            # contributeurs analysés : au moins 3 commits utiles
+max_commits: 300          # au-delà, seuls les 300 commits les plus récents sont lus (limite de l'API GitHub)
+fusion_par_email: true    # même compte GitHub ou même e-mail = même personne
+identites: {}
+seuil_a_verifier: 0.8     # score de confiance en dessous duquel le résumé est « à vérifier en priorité »
+
+nettoyage:
+  exclus:
+    - "*.lock"
+    - package-lock.json
+    - yarn.lock
+    - "*.min.js"
+    - "*.min.css"
+    - "*.map"
+    - "*.png"
+    - "*.jpg"
+    - "*.jpeg"
+    - "*.gif"
+    - "*.svg"
+    - "*.ico"
+    - "*.pdf"
+    - "*.zip"
+    - "*.csv"
+    - "*.ipynb"
+    - get-pip.py
+    - node_modules/*
+    - dist/*
+    - build/*
+    - html/*
+    - LICENSE
+    - CODE_OF_CONDUCT.md
+  max_lignes_diff_par_fichier: 150
+
+budget_tokens: 4500
+langue: français          # remplacée par la langue choisie avant l'analyse (F3)
+
+services:
+  groq:
+    url: https://api.groq.com/openai/v1
+    cle: GROQ_API_KEY
+  openrouter:
+    url: https://openrouter.ai/api/v1
+    cle: OPENROUTER_API_KEY
+
+roles:
+  analyste:     {service: groq, modele: openai/gpt-oss-120b}
+  verificateur: {service: groq, modele: qwen/qwen3.8-27b}

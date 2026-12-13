@@ -1,0 +1,56 @@
+# Configuration de la recherche Git-Summary AI (périmètre réduit du 13 décembre)
+
+depot:
+  nom: csc510-22-group-5
+  url: https://github.com/alunavat/csc510-22-group-5
+
+# Fusion des identités : nom retenu -> autres noms ou adresses de la même personne
+identites:
+  Rohit Nair: [Rohit, rohit97n]
+
+# Contributeurs retenus : au moins ce nombre de commits après nettoyage
+min_commits: 5
+
+nettoyage:
+  # Fichiers sans intérêt pour juger un contributeur (motifs de type « joker »)
+  exclus:
+    - get-pip.py            # script tiers recopié (32 000 lignes)
+    - html/*                # documentation générée automatiquement
+    - docs/out/*
+    - "*.html"
+    - "*.csv"               # données
+    - "*.png"
+    - "*.jpg"
+    - "*.lock"
+    - "*.code-workspace"
+    - LICENSE
+    - CODE_OF_CONDUCT.md    # textes modèles recopiés
+    - CONTRIBUTING.md
+  # Au-delà, le diff d'un fichier est coupé (gros fichiers ajoutés d'un coup)
+  max_lignes_diff_par_fichier: 150
+
+# Budget d'un appel au LLM, en tokens d'entrée (limité par l'offre gratuite de Groq,
+# pas par la fenêtre de contexte du modèle : environ 8 000 tokens par minute,
+# réponse comprise)
+budget_tokens: 4500
+
+langue: français
+
+# Services compatibles avec la bibliothèque openai : seules l'adresse et la clé changent
+services:
+  groq:
+    url: https://api.groq.com/openai/v1
+    cle: GROQ_API_KEY
+  openrouter:
+    url: https://openrouter.ai/api/v1
+    cle: OPENROUTER_API_KEY
+
+# Modèles par rôle (validés le 13 décembre, option 1)
+roles:
+  analyste:     {service: groq, modele: openai/gpt-oss-120b}
+  verificateur: {service: groq, modele: qwen/qwen3.8-27b}
+  examinateur:
+    service: openrouter
+    modele: google/gemma-4-31b-it:free
+    # modèles de secours si le principal est saturé (validés le 13 décembre)
+    secours: [google/gemma-4-26b-a4b-it:free, nvidia/nemotron-3-ultra-550b-a55b:free]

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1 class="h4">Analyse de {{ a.depot }}</h1>
+<p class="text-secondary small">Rapport en {{ a.langue }}. Vous pouvez laisser cette page ouverte : elle se met à jour toute seule.</p>
+{% include "_progression.html" %}
+{% endblock %}
