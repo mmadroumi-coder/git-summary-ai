@@ -1,0 +1,26 @@
+\section{Limites}
+\label{sec:limites}
+
+La limite principale est la taille de l'échantillon : cinq contributeurs d'un seul dépôt
+suffisent à montrer une tendance, pas à la prouver statistiquement.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Limites du travail et pistes pour les réduire.}
+\label{tab:limites}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}LL@{}}
+\toprule
+\textbf{Limite} & \textbf{Conséquence} & \textbf{Ce qui la réduirait} \\
+\midrule
+Un seul dépôt, cinq contributeurs & Le test de Wilcoxon ne peut pas conclure ; rien ne garantit que le résultat vaut pour d'autres équipes ou langages ; l'hypothèse sur les messages de commit pauvres n'est pas testable & Trois dépôts variés, 15 à 20 contributeurs \\
+Biais du LLM-juge & Un juge peut préférer les réponses longues ; la forme des résumés trahit en partie la méthode (seul le LLM cite des commits) & Vérification manuelle d'un échantillon ; un second examinateur \\
+Un seul modèle d'examinateur & Les notes dépendent de ses préférences & Deux examinateurs de familles différentes \\
+Offres gratuites & Budget par appel fixé par la limite de débit ; les modèles Gemma prévus pour l'examinateur étaient saturés, Nemotron les a remplacés & Offre payante, ou modèle hébergé localement \\
+Confidentialité & Le code envoyé à un modèle gratuit peut être conservé par le fournisseur : sans conséquence pour un dépôt public, à signaler pour des dépôts d'étudiants & Modèle local ou contrat de non-conservation \\
+Règles de nettoyage & Elles dépendent du dépôt : le dossier \code{docs/out}, d'abord exclu comme documentation générée, contenait des évaluations écrites à la main ; l'erreur a été corrigée avant les résultats présentés & Liste des fichiers exclus affichée dans chaque rapport \\
+Score de confiance & Le vérificateur est lui-même un LLM : il peut se tromper dans les deux sens & Poids de la formule ajustés à partir du registre d'erreurs \\
+Application & Complexité lizard non calculée (une requête de plus par fichier) ; 300 commits au plus ; usage local, sans gestion des droits entre utilisateurs & Clonage avec PyDriller ; déploiement avec comptes séparés \\
+\bottomrule
+\end{tabularx}
+\end{table}

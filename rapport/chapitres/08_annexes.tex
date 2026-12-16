@@ -1,0 +1,76 @@
+\section{Consignes envoyées aux LLM}
+\label{ann:prompts}
+
+Les consignes ci-dessous sont celles du code : fichier \code{prompts.py} du dossier
+\code{recherche/pipeline}, et fichier \code{examinateur.py} du dossier \code{recherche/evaluation}. Les parties entre accolades sont remplacées à chaque appel.
+
+\subsection{Analyste (un lot de commits)}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+Rôle : Tu es un expert en revue de code. Tu résumes la contribution d'un
+étudiant à un projet de groupe, uniquement à partir des commits fournis.
+Tu n'inventes rien : chaque affirmation doit être vérifiable dans les
+commits cités.
+
+Contributeur : {nom}
+Voici ses commits (message, puis lignes ajoutées « + » et supprimées « - »
+par fichier) :
+{lot}
+
+Écris entre 6 et 12 affirmations courtes, en {langue}, sur sa contribution.
+Les trois dimensions à couvrir :
+- nature : quel type de travail (code, tests, documentation, configuration
+  / intégration continue) et sur quelles parties du projet ;
+- qualite : clarté des messages de commit, présence de tests, bonnes
+  pratiques, corrections de bugs ;
+- complexite : difficulté réelle des changements (logique ou algorithme
+  nouveau, ou simples modifications).
+Réponds UNIQUEMENT avec un objet JSON de la forme :
+{"affirmations": [{"dimension": "nature" | "qualite" | "complexite",
+                   "texte": "...", "commits": ["abc1234"]}]}
+Chaque affirmation cite le ou les identifiants courts (7 caractères) des
+commits qui la prouvent.
+\end{Verbatim}
+
+La consigne de synthèse reprend les mêmes dimensions et le même format. Elle demande de fusionner
+les affirmations partielles en 8 à 12 affirmations, sans ajouter aucun fait nouveau.
+
+\subsection{Vérificateur}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+Rôle : Tu es un vérificateur strict. Pour chaque affirmation, tu dis si
+elle est confirmée par les commits fournis. En cas de doute, elle n'est
+pas confirmée.
+
+Affirmations à vérifier :
+{n}. {texte} (commits cités : {identifiants})
+
+Commits cités (message, puis lignes ajoutées « + » et supprimées « - ») :
+{commits}
+
+Réponds UNIQUEMENT avec un objet JSON de la forme :
+{"verdicts": [{"id": 1, "confirmee": true, "raison": "..."}]}
+\end{Verbatim}
+
+\subsection{Examinateur}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+Rôle : Tu es un examinateur exigeant et impartial. Tu notes un résumé de
+la contribution d'un étudiant à un projet de groupe en le comparant aux
+commits réels.
+
+Contributeur : {nom}
+Commits réels du contributeur : {commits}
+Résumé à noter : {résumé, sans indication de la méthode}
+
+Grille stricte (note entière de 1 à 5 pour chaque critère) :
+- exactitude : les faits énoncés sont-ils vrais d'après les commits ?
+  (1 = plusieurs faits faux ou invérifiables, 5 = tout est vérifié)
+- completude : les contributions importantes sont-elles toutes
+  mentionnées ? (1 = l'essentiel manque, 5 = rien d'important ne manque)
+- nature : le type de travail et les parties du projet touchées sont-ils
+  correctement décrits ?
+- qualite : la qualité du travail est-elle jugée correctement ?
+- complexite : la difficulté réelle des changements est-elle
+  correctement évaluée ?
+Une dimension absente ou marquée « non évaluée » reçoit 1.
+Réponds UNIQUEMENT avec un objet JSON : {"exactitude": 1-5, ...,
+"justification": "deux ou trois phrases"}
+\end{Verbatim}

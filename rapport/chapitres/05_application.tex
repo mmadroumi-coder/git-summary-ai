@@ -1,0 +1,125 @@
+\section{L'application}
+\label{sec:application}
+
+L'application met le pipeline de la recherche à la disposition d'un enseignant : il se connecte
+avec GitHub, choisit un dépôt, lit un rapport par étudiant et valide ou corrige chaque résumé.
+Elle couvre les fonctionnalités F1 à F9.
+
+\subsection{Architecture}
+
+L'application est \textbf{un seul projet Python} : FastAPI reçoit les requêtes et produit les
+pages HTML avec Jinja2. Deux autres architectures ont été écartées : FastAPI avec React (JavaScript
+à apprendre, trop long) et Streamlit (connexion GitHub et validation peu pratiques). La
+figure~\ref{fig:architecture} montre les composants.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  boite/.style={draw=gris, rounded corners=3pt, align=left, text width=4.0cm, inner sep=4pt, minimum height=2.3cm, anchor=north},
+  accent/.style={boite, draw=bleu, fill=bleu!10, line width=0.9pt},
+  fleche/.style={-{Stealth[length=2mm]}, gris, line width=0.6pt},
+  etiquette/.style={font=\scriptsize, text=gris, inner sep=1.5pt}]
+\node[boite] (nav) at (0,0) {\textbf{Navigateur}\\Pages Jinja2, Bootstrap\\HTMX : progression\\Chart.js : graphiques};
+\node[boite] (api) at (5.6,0) {\textbf{FastAPI}\\auth : connexion (F1)\\depots : liste (F2)\\analyses : F3 à F7\\validations : F8, F9};
+\node[boite] (gh) at (11.2,0) {\textbf{GitHub}\\OAuth : connexion\\API : dépôts, commits\\{\color{gris}5\,000 requêtes par heure}};
+\node[boite] (db) at (0,-3.4) {\textbf{SQLite} (un fichier)\\utilisateur, analyse,\\resume, affirmation,\\correction (registre)};
+\node[accent] (tache) at (5.6,-3.4) {\textbf{Tâche de fond}\\1. commits (API GitHub)\\2. nettoyage, découpage\\3. analyste (LLM)\\4. vérificateur (LLM)\\5. score de confiance};
+\node[boite] (llm) at (11.2,-3.4) {\textbf{Groq} (gratuit)\\analyste : gpt-oss-120b\\vérificateur : qwen3.8-27b\\{\color{gris}secours : OpenRouter}};
+\draw[fleche, {Stealth[length=2mm]}-{Stealth[length=2mm]}] ([yshift=-0.6cm]nav.north east) -- node[etiquette, above]{HTTP} ([yshift=-0.6cm]api.north west);
+\draw[fleche] ([yshift=-0.6cm]api.north east) -- ([yshift=-0.6cm]gh.north west);
+\draw[fleche] (api.south) -- node[etiquette, right, pos=0.22]{BackgroundTasks} (tache.north);
+\draw[fleche] ([yshift=-0.6cm]tache.north east) -- ([yshift=-0.6cm]llm.north west);
+\draw[fleche] ([yshift=-0.6cm]tache.north west) -- node[etiquette, above]{écrit} ([yshift=-0.6cm]db.north east);
+\draw[fleche] ([xshift=1.8cm]tache.north) |- (9.6,-2.85) -| (gh.south);
+\draw[fleche] ([xshift=-1.8cm]api.south) |- (1.5,-2.85) -| (db.north);
+\end{tikzpicture}
+\caption{Architecture de l'application. L'analyse tourne en arrière-plan et écrit sa progression
+dans SQLite ; la page la relit toutes les deux secondes.}
+\label{fig:architecture}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Choix techniques de l'application.}
+\label{tab:choix-app}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}p{3.6cm}L@{}}
+\toprule
+\textbf{Choix} & \textbf{Outil} & \textbf{Pourquoi} \\
+\midrule
+Serveur et pages & FastAPI, Jinja2 & Un seul langage ; documentation de l'API générée automatiquement (\code{/docs}) \\
+Progression & HTMX & La page redemande la progression toutes les 2\,s, sans écrire de JavaScript \\
+Style et graphiques & Bootstrap, Chart.js & Mise en page propre et graphiques interactifs avec peu de code \\
+Base de données & SQLite, SQLModel & Un simple fichier, rien à installer ; PostgreSQL reste une perspective \\
+Analyse longue & \code{BackgroundTasks} & L'analyse tourne en arrière-plan ; sa progression est enregistrée en base \\
+Extraction & API GitHub & Pas de clonage : les commits sont lus en mémoire, seuls les résultats sont enregistrés \\
+Modèles & Groq, secours OpenRouter & Changement automatique de modèle quand une limite gratuite est atteinte \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'extraction par l'API GitHub produit exactement le même format que l'extraction PyDriller de la
+recherche. Le reste du pipeline (nettoyage, découpage, analyste, vérificateur, score de confiance)
+est donc partagé : il est copié dans \code{application/app/pipeline/}. Dans l'application, deux
+commits faits avec le même compte GitHub sont attribués à la même personne, même si le nom Git change.
+
+\subsection{Fonctionnalités}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Fonctionnalités réalisées.}
+\label{tab:fonctionnalites}
+\begin{tabularx}{\textwidth}{@{}p{0.7cm}p{3.6cm}L@{}}
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Fonctionnalité} & \textbf{Réalisation} \\
+\midrule
+F1 & Connexion avec GitHub & OAuth : GitHub renvoie un jeton d'accès, gardé dans la base locale ; une valeur aléatoire (\code{state}) protège contre les fausses redirections \\
+F2 & Dépôts ou URL publique & Dépôts privés compris ; un dépôt public peut être analysé sans connexion \\
+F3 & Langue du rapport & Français par défaut, anglais, arabe ou espagnol ; un seul prompt dont la langue est un paramètre \\
+F4 & Progression et durée & La barre avance après chaque appel au LLM ; la durée restante est recalculée à chaque étape \\
+F5 & Rapport par contributeur & Affirmations classées par nature, qualité et complexité, chacune avec un lien vers ses commits \\
+F6 & Indicateurs et graphiques & Commits, lignes, fichiers, types de commits ; trois graphiques Chart.js \\
+F7 & Score de confiance & Badge « à vérifier en priorité » sous 0,8 ; affirmations non confirmées en rouge, avec la raison \\
+F8 & Validation humaine & Valider, corriger (résumé modifiable) ou rejeter, avec le type d'erreur et un commentaire \\
+F9 & Registre d'erreurs & Page consultable et export CSV lisible par Excel \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le registre conserve, pour chaque décision, le résumé d'origine, le résumé corrigé, le type
+d'erreur, le score de confiance, la configuration utilisée et la date. C'est la matière première
+de la boucle de rétroaction (F10, en perspective). Une analyse peut être supprimée sans effacer
+le registre ; une analyse coupée par l'arrêt de l'application est marquée « interrompue » au
+redémarrage.
+
+\IfFileExists{figures/capture_rapport.png}{%
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/capture_rapport.png}
+\caption{Rapport d'un contributeur dans l'application.}
+\label{fig:capture-rapport}
+\end{figure}}{}
+
+\subsection{Problèmes rencontrés en conditions réelles}
+
+Les premiers essais sur de vrais dépôts ont révélé trois problèmes, corrigés depuis :
+\begin{itemize}
+  \item \textbf{Demandes refusées comme trop grosses} : Groq compte, dans la taille d'une demande,
+        la place réservée à la réponse. Le vérificateur réserve désormais 1\,200 tokens (ses
+        réponses en font 100 à 300) et, en cas de refus, réduit sa demande et réessaie.
+  \item \textbf{Limite journalière atteinte} : le code passe alors à un modèle de secours ; les
+        quotas gratuits étant comptés par modèle, un autre modèle a son propre quota.
+  \item \textbf{Analyses bloquées après un arrêt} : une analyse coupée restait « en cours » dans la
+        base ; elle est maintenant marquée « interrompue » au démarrage.
+\end{itemize}
+
+\subsection{Lancer l'application}
+
+Depuis le dossier \code{application}, environnement Python activé :
+\begin{Verbatim}[fontsize=\small,frame=single]
+uvicorn app.main:app --reload
+\end{Verbatim}
+L'application est alors disponible à l'adresse \url{http://localhost:8000}, et sa documentation
+d'API (Swagger) à \url{http://localhost:8000/docs}.

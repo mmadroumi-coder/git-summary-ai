@@ -1,0 +1,205 @@
+\section{Démarche et choix}
+\label{sec:demarche}
+
+La démarche compare trois méthodes de résumé sur les mêmes données nettoyées, puis fait noter
+leurs résumés par un examinateur qui ne sait pas quelle méthode a produit quoi. Le LLM n'intervient
+qu'au cœur du pipeline : tout ce qui précède est du code classique.
+
+\subsection{Données}
+
+Le dépôt étudié est \code{alunavat/csc510-22-group-5} \citep{depotcsc510} : un projet de groupe de
+cinq étudiants du cours de génie logiciel CSC510 (NC State University, automne 2022), écrit en
+Python. Il compte 180 commits, dont 45 commits de fusion, entre le 23 août et le 7 octobre 2022.
+Il a été choisi parmi six dépôts candidats, selon les critères fixés au départ :
+\begin{itemize}
+  \item 4 à 6 contributeurs ayant chacun au moins 5 commits (ici 20 à 36 commits utiles par personne) ;
+  \item un petit dépôt, pour rester dans les quotas des offres gratuites des LLM ;
+  \item des messages de commit de qualité inégale (« Fixinf test issues », « Update team4.md ») ;
+  \item un langage que lizard sait analyser.
+\end{itemize}
+
+Un cas réel de \textbf{fusion d'identités} s'y présente : le même étudiant apparaît sous trois
+noms Git (« Rohit Nair », « Rohit », « rohit97n »). Les trois sont regroupés en une seule personne
+avant l'analyse.
+
+\subsection{Le pipeline}
+
+La figure~\ref{fig:pipeline} montre l'enchaînement des étapes. Le même code sert à la recherche et
+à l'application ; seule l'extraction change.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  etape/.style={draw=gris, rounded corners=3pt, align=center, minimum height=1.05cm, text width=2.45cm, inner sep=3pt},
+  llm/.style={etape, draw=bleu, fill=bleu!10, line width=0.9pt},
+  fleche/.style={-{Stealth[length=2.2mm]}, gris, line width=0.7pt},
+  node distance=0.45cm and 0.45cm]
+\node[etape] (ext) {Extraction\\{\scriptsize PyDriller}};
+\node[etape, right=of ext] (net) {Nettoyage\\{\scriptsize fusions, fichiers générés}};
+\node[etape, right=of net] (dec) {Découpage\\adaptatif};
+\node[llm, right=of dec] (ana) {Analyste\\{\scriptsize LLM}};
+\node[llm, below=0.8cm of ana] (ver) {Vérificateur\\{\scriptsize LLM}};
+\node[etape, left=of ver] (sco) {Score de\\confiance};
+\node[etape, below=0.8cm of net] (ind) {Indicateurs\\{\scriptsize sans LLM}};
+\node[etape, left=of sco, text width=2.2cm] (rap) {Rapport par\\contributeur};
+\draw[fleche] (ext) -- (net);
+\draw[fleche] (net) -- (dec);
+\draw[fleche] (dec) -- (ana);
+\draw[fleche] (ana) -- (ver);
+\draw[fleche] (ver) -- (sco);
+\draw[fleche] (sco) -- (rap);
+\draw[fleche] (net) -- (ind);
+\draw[fleche] (ind) -- (rap);
+\end{tikzpicture}
+\caption{Le pipeline. Les deux étapes en bleu appellent un LLM ; toutes les autres sont du code classique.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Extraction} : PyDriller \citep{pydriller} lit tous les commits (auteur, date,
+        message, diffs) et calcule, avec lizard \citep{lizard}, la complexité des fichiers de code.
+  \item \textbf{Nettoyage}, sans IA : il retire les commits de fusion, qui répètent des changements
+        déjà comptés, les fichiers qui ne sont pas un travail humain (tableau~\ref{tab:nettoyage})
+        et les lignes vides. Il reste \textbf{130 commits utiles}.
+  \item \textbf{Indicateurs}, sans LLM : commits, lignes ajoutées et supprimées, fichiers, types de
+        commits, complexité cyclomatique.
+  \item \textbf{Découpage adaptatif}, par contributeur (détail ci-dessous).
+  \item \textbf{Analyste} (LLM) : il écrit le résumé sous forme d'affirmations, chacune liée aux
+        commits qui la prouvent.
+  \item \textbf{Vérificateur} (LLM, appel séparé) : il contrôle chaque affirmation dans les commits cités.
+  \item \textbf{Score de confiance} : il combine la vérification et la part du travail lue par l'analyste.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Fichiers exclus au nettoyage.}
+\label{tab:nettoyage}
+\begin{tabularx}{\textwidth}{@{}p{6cm}L@{}}
+\toprule
+\textbf{Fichiers} & \textbf{Raison} \\
+\midrule
+\code{get-pip.py} (32\,000 lignes) & Script tiers recopié dans le dépôt \\
+Pages HTML générées, données CSV, images & Produits automatiquement ou données, pas du code écrit \\
+\code{LICENSE}, \code{CODE\_OF\_CONDUCT.md}, \code{CONTRIBUTING.md} & Textes modèles recopiés \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le \textbf{découpage adaptatif} règle la quantité de texte envoyée en un appel. Le budget est de
+4\,500 tokens par appel : il est fixé par la limite de l'offre gratuite de Groq (environ 8\,000
+tokens par minute, réponse comprise), et non par la fenêtre de contexte du modèle. Trois cas se
+présentent :
+\begin{itemize}
+  \item le travail du contributeur tient dans le budget : un seul appel ;
+  \item il le dépasse : plusieurs lots dans l'ordre chronologique, un résumé partiel par lot, puis une synthèse ;
+  \item les résumés partiels dépassent eux-mêmes le budget : ils sont résumés par paquets (synthèse hiérarchique).
+\end{itemize}
+
+Chaque affirmation de l'analyste a la forme suivante :
+\begin{Verbatim}[fontsize=\small,frame=single]
+{"dimension": "qualite", "texte": "Ajout de tests unitaires pour la classe Num",
+ "commits": ["d2ef152"]}
+\end{Verbatim}
+
+\subsection{Le score de confiance}
+
+Le score de confiance est un nombre entre 0 et 1 attaché à chaque résumé : il signale les résumés
+à vérifier en priorité, sans prouver qu'ils sont justes.
+\begin{equation}
+  \text{confiance} = 0{,}6 \times \text{taux de vérification} + 0{,}4 \times \text{taux de lecture}
+\end{equation}
+\begin{itemize}
+  \item \textbf{Taux de vérification} : affirmations confirmées par le vérificateur, divisées par
+        le nombre d'affirmations. Une affirmation qui cite un commit inexistant pour ce contributeur
+        est rejetée d'office, sans appel au LLM.
+  \item \textbf{Taux de lecture} : lignes utiles envoyées à l'analyste, divisées par les lignes
+        utiles totales du contributeur, calculé par le code. Il baisse quand de très gros diffs sont coupés.
+\end{itemize}
+L'auto-évaluation par l'analyste a été écartée, car les LLM sont souvent trop sûrs d'eux. La
+comparaison de trois résumés a aussi été écartée, car elle triple le nombre d'appels.
+
+\subsection{Les méthodes comparées}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Les trois méthodes comparées.}
+\label{tab:methodes}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}LL@{}}
+\toprule
+\textbf{Méthode} & \textbf{Principe} & \textbf{Ce qu'elle peut dire} \\
+\midrule
+Baseline & Lignes modifiées et mots-clés TF-IDF des messages de commit (scikit-learn) & Volume et thèmes, si les messages sont bons ; rien sur la qualité ni la complexité \\
+Méthode classique & Type de chaque commit par règles sur le message, mesures lizard (complexité cyclomatique, fonctions modifiées) & Volume, type de travail, complexité mesurée, sans comprendre le code \\
+LLM & Lecture des diffs par l'analyste, affirmations vérifiées & Ce que fait le code, selon les trois dimensions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+TF-IDF donne un poids élevé aux mots fréquents chez un contributeur et rares chez les autres. La
+complexité cyclomatique compte le nombre de chemins possibles dans une fonction.
+
+\subsection{L'évaluation}
+\label{sec:evaluation}
+
+L'examinateur note chaque résumé de 1 à 5 sur cinq critères, en le comparant aux commits réels du
+contributeur (tableau~\ref{tab:grille}). Une dimension absente ou marquée « non évaluée » reçoit 1.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Grille de l'examinateur (note de 1 à 5 par critère).}
+\label{tab:grille}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}L@{}}
+\toprule
+\textbf{Critère} & \textbf{Question posée} \\
+\midrule
+Exactitude & Les faits énoncés sont-ils vrais d'après les commits ? \\
+Complétude & Les contributions importantes sont-elles toutes mentionnées ? \\
+Nature & Le type de travail et les parties du projet sont-ils bien décrits ? \\
+Qualité & La qualité du travail est-elle jugée correctement ? \\
+Complexité & La difficulté réelle des changements est-elle bien évaluée ? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Quatre précautions limitent les biais d'un LLM qui en juge un autre :
+\begin{enumerate}
+  \item l'examinateur est d'une autre famille de modèles que l'analyste et que le vérificateur ;
+  \item la méthode est cachée : chaque résumé est noté seul, dans un ordre tiré au hasard ;
+  \item la grille est stricte et écrite dans la consigne (annexe~\ref{ann:prompts}) ;
+  \item un échantillon d'affirmations est vérifié à la main (section~\ref{sec:verif-manuelle}).
+\end{enumerate}
+
+Le test de Wilcoxon apparié compare les méthodes contributeur par contributeur. Avec cinq
+contributeurs, sa plus petite valeur $p$ possible est $2/2^5 = 0{,}0625$ : il ne peut jamais
+conclure au seuil de 5\,\%. Il est donc présenté comme une limite, et la comparaison repose sur
+les notes moyennes.
+
+\subsection{Modèles et outils}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Modèles utilisés, tous gratuits.}
+\label{tab:modeles}
+\begin{tabularx}{\textwidth}{@{}p{2.2cm}p{4.6cm}p{2.6cm}L@{}}
+\toprule
+\textbf{Rôle} & \textbf{Modèle} & \textbf{Service} & \textbf{Raison du choix} \\
+\midrule
+Analyste & \code{openai/gpt-oss-120b} & Groq & Le plus capable des modèles gratuits disponibles \\
+Vérificateur & \code{qwen/qwen3.8-27b} & Groq & Autre famille que l'analyste, pour un contrôle indépendant \\
+Examinateur & \code{nemotron-3-ultra-550b} & OpenRouter & Troisième famille ; les modèles Gemma prévus étaient saturés \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sur Groq, les modèles gratuits utilisables ont tous les mêmes limites (8\,000 tokens par minute,
+200\,000 tokens et 100 requêtes par jour, comptés par modèle) ; le plus puissant a donc été retenu.
+Tous les appels passent par la même bibliothèque \code{openai}, car Groq et OpenRouter acceptent le
+même format : seuls l'adresse du service, la clé et le nom du modèle changent, dans un fichier de
+configuration YAML. LangChain a été écarté : sans recherche documentaire ni agents, il ajouterait
+une couche de plus à apprendre. Le reste du code est en Python (PyDriller, lizard, scikit-learn,
+pandas, matplotlib). Les clés d'accès sont dans un fichier \code{.env} exclu de Git.

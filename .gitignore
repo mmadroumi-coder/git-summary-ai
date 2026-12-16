@@ -21,3 +21,14 @@ application/donnees/
 .vscode/
 .github/modernize/
 Thumbs.db
+
+# Fichiers temporaires de LaTeX
+rapport/*.aux
+rapport/*.log
+rapport/*.out
+rapport/*.toc
+rapport/*.bbl
+rapport/*.blg
+rapport/*.fls
+rapport/*.fdb_latexmk
+rapport/*.synctex.gz

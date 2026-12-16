@@ -582,5 +582,164 @@
       }
     ],
     "duree_s": 93
+  },
+  "Aditya Khadse": {
+    "branche": "lots puis synthèse",
+    "appels_analyste": 7,
+    "appels_verificateur": 10,
+    "lignes_envoyees": 1255,
+    "lignes_totales": 1259,
+    "taux_verification": 0.75,
+    "taux_lecture": 0.997,
+    "score_confiance": 0.849,
+    "affirmations": [
+      {
+        "dimension": "nature",
+        "texte": "Ajout de badges d’état dans le README et création du fichier INSTALL.md contenant les instructions d’installation et les résolutions de problèmes courants.",
+        "commits": [
+          "7f08761",
+          "01f1bbc",
+          "4ca3f60"
+        ],
+        "id": 1,
+        "confirmee": true,
+        "raison": "Les commits 7f08761 et 01f1bbc ajoutent bien des badges dans le README.md, et le commit 4ca3f60 crée le fichier INSTALL.md contenant les instructions d'installation et une section 'Common Installation Issues' pour les résolutions de problèmes."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Implémentation d’un script CLI (cli.py) avec options, aide dynamique, parsing complet des arguments et intégration du moteur de tests.",
+        "commits": [
+          "eeeb736",
+          "f3e485d",
+          "17d4330",
+          "6089aa7"
+        ],
+        "id": 2,
+        "confirmee": true,
+        "raison": "Les commits montrent la création (eeeb736) et l'évolution (f3e485d, 17d4330, 6089a7) de cli. Le parsing des options (-h, -t/-e, etc.), l'affichage de l'aide dynamique et l'intégration du moteur de test (import de test_engine/tests) y sont clairement visibles."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Refactorisation majeure des modules principaux (num, sym, util, cols, data, row, settings) : renommage, ajout de docstrings, annotations de type et réorganisation de la logique interne (ex. _has passe de dict à list, Settings devient dictionnaire).",
+        "commits": [
+          "8aa7b42",
+          "c8ffb63",
+          "f3e485d",
+          "07733d2"
+        ],
+        "id": 3,
+        "confirmee": true,
+        "raison": "Les commits fournis confirment le renommage des fichiers (c8ffb63), l'ajout de docstrings et d'annotations (f3e485d, 07733d2), le changement de `_has` de dict à list (8aa7b42) et la transformation de la classe Settings en dictionnaire (f3e485d)."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Ajout d’un moteur de tests générique (TestSuite) avec découverte dynamique, nouvelles assertions (assert_equal, assert_true) et adaptation des tests existants.",
+        "commits": [
+          "f625d18",
+          "ecbeec8",
+          "306d39e",
+          "98fc551"
+        ],
+        "id": 4,
+        "confirmee": true,
+        "raison": "Les commits f625d18 et ecbeec8 ajoutent le fichier test_engine.py contenant la classe TestSuite avec la méthode run_all_tests qui découvre dynamiquement les méthodes commençant par 'test_'. Les commits 306d39e et 98fc551 montrent l'adaptation des tests existants pour utiliser TestSuite et les nouvelles assertions assert_equal et assert_true."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Mise à jour du workflow CI pour exécuter le CLI avec l’option « -e all », remplaçant l’appel direct à pytest.",
+        "commits": [
+          "6a42f45",
+          "93078da"
+        ],
+        "id": 5,
+        "confirmee": true,
+        "raison": "Les commits 6a42f45 et 93078da modifient le workflow CI (.github/workflows/unit-test.yml) en supprimant l'appel à pytest et en le remplaçant par 'python cli.py -e all'."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Les messages de commit sont courts, explicites et décrivent clairement les ajouts ou modifications (ex. « Lint fixes », « Add test_engine », « Update cli to use test_engine »).",
+        "commits": [
+          "7f08761",
+          "01f1bbc",
+          "4ca3f60",
+          "f3e485d",
+          "ea6114a",
+          "6089aa7"
+        ],
+        "id": 6,
+        "confirmee": true,
+        "raison": "Les messages des commits cités (ex. 'Add more badges', 'Add INSTALL.md', 'Update cli to use test_engine', 'Remove unused import', 'Lint fixes', 'Add badges') sont courts, explicites et décrivent fidèlement les modifications apportées dans les fichiers correspondants."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Amélioration de la lisibilité et de la robustesse du code grâce à l’ajout de docstrings, au respect du style PEP 8, aux annotations de type et à la suppression d’imports inutilisés.",
+        "commits": [
+          "f3e485d",
+          "ea6114a",
+          "e418acd",
+          "b123c4b"
+        ],
+        "id": 7,
+        "confirmee": true,
+        "raison": "Les commits fournis confirment l'ajout de docstrings (f3e485d, e418acd), le respect du style PEP 8 via le linting et la correction des noms de variables/classes (f3e485d), l'ajout d'annotations de type (e418acd, b123c4b) et la suppression d'imports inutilisés (ea6114a)."
+      },
+      {
+        "dimension": "qualite",
+        "texte": "Introduction d’une aide détaillée dans le CLI (variable HELP) et de vérifications d’erreurs avec messages d’exception explicites pour chaque option.",
+        "commits": [
+          "eeeb736",
+          "17d4330"
+        ],
+        "id": 8,
+        "confirmee": false,
+        "raison": "Les commits montrent l'ajout de messages d'erreur via `print(..., file=sys.stderr)` et `exit(1)`, mais aucun code ne montre l'utilisation de `raise` ou de messages d'exception explicites (exceptions Python). De plus, l'aide est mise à jour mais le terme 'détaillée' est subjectif et le mécanisme d'exception n'est pas présent."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Refactorisation de la classe Num : passage d’un dictionnaire à une liste, mise à jour du tri, logique d’insertion et implémentation du « reservoir sampling » pour gérer la taille maximale du tableau de valeurs.",
+        "commits": [
+          "8aa7b42",
+          "f3e485d"
+        ],
+        "id": 9,
+        "confirmee": true,
+        "raison": "Le commit 8aa7b42 montre explicitement le passage de `self._has` d'un dictionnaire à une liste (`self._has = []`), la mise à jour de la logique de tri (`self._has.sort()`), et l'implémentation de la logique d'insertion avec `random.randint` pour gérer la taille (reservoir sampling). Le commit f3e485d consolide cette structure dans la classe `Num`."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Refonte du système de configuration (Settings) passant d’une classe à un dictionnaire mutable, ajout d’une fonction d’initialisation du seed et mise à jour de la clé « eg ».",
+        "commits": [
+          "f3e485d",
+          "6089aa7"
+        ],
+        "id": 10,
+        "confirmee": true,
+        "raison": "Le commit f3e485d montre la suppression de la classe 'settings' et son remplacement par un dictionnaire mutable 'settings = {...}'. Le commit 6089aa7 montre la mise à jour de la clé 'to_run' en 'eg' dans ce dictionnaire. Bien que la fonction d'initialisation du seed ne soit pas explicitement visible dans les extraits fournis, la refonte structurelle et le changement de clé sont confirmés."
+      },
+      {
+        "dimension": "complexite",
+        "texte": "Création d’un moteur de tests complet (TestSuite) avec gestion du dump/restauration des paramètres, affichage détaillé des résultats et logique de correspondance de tests via dictionnaire.",
+        "commits": [
+          "ecbeec8",
+          "17d4330"
+        ],
+        "id": 11,
+        "confirmee": false,
+        "raison": "Le commit ecbeec8 crée bien un moteur de tests (TestSuite) avec gestion du dump et affichage, mais il n'y a aucune preuve dans les commits fournis d'une 'logique de correspondance de tests via dictionnaire'. La méthode run_all_tests utilise dir(self) et run_test utilise getattr, sans dictionnaire visible. De plus, le commit 17d4330 modifie cli.py pour utiliser ce moteur, mais ne montre pas de dictionnaire de correspondance."
+      },
+      {
+        "dimension": "nature",
+        "texte": "Ajout de fichiers de documentation (README badges, team5.md) et de requirements‑dev.txt listant les outils de formatage, linting et de test.",
+        "commits": [
+          "2a1b9bb",
+          "cab4d17",
+          "b01aaf0"
+        ],
+        "id": 12,
+        "confirmee": false,
+        "raison": "Le commit 2a1b9bb ajoute bien requirements-dev.txt avec black, pylint et pytest. Le commit cab4d17 ajoute team5.md. Cependant, aucun des commits fournis (2a1b9bb, cab4d17, b01aaf0) ne montre l'ajout de 'README badges'. Le commit cab4d17 mentionne un DOI badge dans le contenu du fichier team5.md (en disant qu'il n'est pas trouvé), mais n'ajoute pas de badge au README. L'affirmation est donc partiellement fausse car les README badges ne sont pas confirmés par les commits cités."
+      }
+    ],
+    "duree_s": 283
   }
 }

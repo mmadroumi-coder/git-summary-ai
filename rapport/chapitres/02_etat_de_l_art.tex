@@ -1,0 +1,38 @@
+\section{État de l'art}
+\label{sec:etat-art}
+
+Le travail le plus proche est celui de \citet{corsiferrao2025}, qui extrait les contributions
+d'un dépôt avec PyDriller et les fait résumer par un LLM. L'outil est évalué par les retours de
+65 étudiants et enseignants, sans métrique chiffrée. Git-Summary AI reprend la même extraction,
+mais ajoute une comparaison mesurée avec des méthodes sans LLM, un score de confiance et une
+validation humaine. Le tableau~\ref{tab:etat-art} situe les familles d'approches.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Familles d'approches pour décrire le travail d'un contributeur.}
+\label{tab:etat-art}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}p{3.2cm}LL@{}}
+\toprule
+\textbf{Approche} & \textbf{Exemple} & \textbf{Ce qu'elle apporte} & \textbf{Ce qui manque} \\
+\midrule
+Statistiques de dépôt & gitinspector \citep{gitinspector} & Volumes de lignes, commits et fichiers par auteur & Rien sur la nature, la qualité ou la complexité du travail \\
+Génération de messages de commit & CommitBench \citep{commitbench} & Description d'un commit isolé & Ne résume pas toute la contribution d'une personne \\
+Résumé de contribution par LLM & \citet{corsiferrao2025} & Texte lisible sur le travail de chacun & Pas de comparaison chiffrée, pas de score de confiance \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Évaluer sans résumé de référence}
+
+L'énoncé proposait ROUGE-L, qui compare un résumé à un résumé de référence écrit par un humain.
+Cette métrique a été écartée pour deux raisons. D'abord, aucune référence fiable ne peut être
+constituée : il faudrait lire tout le code des dépôts. Ensuite, ROUGE-L compare des mots, pas des
+faits : « Ahmed n'a pas écrit les tests » obtient 0,84 face à « Ahmed a écrit les tests ».
+
+L'évaluation repose donc sur un \textbf{LLM-juge}, appelé ici l'\emph{examinateur} : un LLM qui
+note les résumés selon une grille, en les vérifiant dans les diffs. \citet{zheng2023judging}
+montrent qu'un LLM-juge puissant atteint plus de 80\,\% d'accord avec des préférences humaines,
+autant que deux humains entre eux. Ils décrivent aussi ses biais : préférence pour une position,
+pour les réponses longues et pour ses propres réponses. Quatre précautions sont prises en
+conséquence (section~\ref{sec:evaluation}).

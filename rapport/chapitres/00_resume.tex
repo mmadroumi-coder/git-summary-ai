@@ -1,0 +1,23 @@
+% ---------- Résumé ----------
+\section*{Résumé}
+Dans un projet de groupe, l'historique Git contient la trace du travail de chaque membre, mais
+sous une forme difficile à lire. Git-Summary AI est un pipeline qui lit cet historique et rédige,
+pour chaque contributeur, un résumé de la nature, de la qualité et de la complexité de son
+travail. Chaque affirmation du résumé est liée au commit qui la prouve et contrôlée par un second
+modèle ; un score de confiance signale les résumés à vérifier en priorité, et un enseignant valide,
+corrige ou rejette chaque résumé.
+
+La partie recherche compare trois méthodes sur un projet réel de cinq étudiants : une baseline
+(volume et mots-clés TF-IDF), une méthode classique (règles et complexité mesurée) et un grand
+modèle de langage (LLM). Les résumés sont notés par un LLM-juge d'une autre famille, qui ne sait
+pas quelle méthode a produit chaque résumé. \resultatsResume
+
+La partie produit est une application web (FastAPI, SQLite) qui offre la connexion avec GitHub,
+l'analyse en arrière-plan, le rapport par contributeur, le score de confiance, la validation
+humaine et un registre d'erreurs exportable. Tous les modèles utilisés sont gratuits.
+
+\medskip
+\noindent\textbf{Mots-clés :} grands modèles de langage, analyse de dépôts Git, résumé de code,
+LLM-juge, score de confiance, validation humaine.
+
+\newpage

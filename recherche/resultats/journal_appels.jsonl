@@ -20,3 +20,20 @@
 {"role": "verificateur", "modele": "qwen/qwen3.8-27b", "duree_s": 1.6, "tokens_entree": 2908, "tokens_sortie": 489}
 {"role": "verificateur", "modele": "qwen/qwen3.8-27b", "duree_s": 1.9, "tokens_entree": 5030, "tokens_sortie": 661}
 {"role": "analyste", "modele": "openai/gpt-oss-120b", "duree_s": 3.9, "tokens_entree": 2036, "tokens_sortie": 1703}
+{"role": "analyste", "service": "groq", "modele": "openai/gpt-oss-120b", "duree_s": 4.0, "tokens_entree": 2036, "tokens_sortie": 1520}
+{"role": "analyste", "service": "groq", "modele": "openai/gpt-oss-120b", "duree_s": 3.0, "tokens_entree": 3799, "tokens_sortie": 1223}
+{"role": "analyste", "service": "groq", "modele": "openai/gpt-oss-120b", "duree_s": 3.6, "tokens_entree": 3108, "tokens_sortie": 1375}
+{"role": "analyste", "service": "groq", "modele": "openai/gpt-oss-120b", "duree_s": 2.4, "tokens_entree": 2072, "tokens_sortie": 901}
+{"role": "analyste", "service": "groq", "modele": "openai/gpt-oss-120b", "duree_s": 4.0, "tokens_entree": 3463, "tokens_sortie": 1650}
+{"role": "analyste", "service": "groq", "modele": "openai/gpt-oss-120b", "duree_s": 2.4, "tokens_entree": 1377, "tokens_sortie": 896}
+{"role": "analyste", "service": "groq", "modele": "openai/gpt-oss-120b", "duree_s": 5.5, "tokens_entree": 2955, "tokens_sortie": 2307}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 0.6, "tokens_entree": 915, "tokens_sortie": 106}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 0.6, "tokens_entree": 2574, "tokens_sortie": 131}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 1.0, "tokens_entree": 2214, "tokens_sortie": 127}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 0.8, "tokens_entree": 2004, "tokens_sortie": 211}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 0.7, "tokens_entree": 2605, "tokens_sortie": 103}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 1.0, "tokens_entree": 2669, "tokens_sortie": 139}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 1.0, "tokens_entree": 1367, "tokens_sortie": 127}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 0.7, "tokens_entree": 2738, "tokens_sortie": 142}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 0.7, "tokens_entree": 1827, "tokens_sortie": 135}
+{"role": "verificateur", "service": "groq", "modele": "qwen/qwen3.8-27b", "duree_s": 1.8, "tokens_entree": 2410, "tokens_sortie": 317}
