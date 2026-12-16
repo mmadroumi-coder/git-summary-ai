@@ -1,0 +1,152 @@
+[
+  {
+    "contributeur": "Rohit Nair",
+    "methode": "classique",
+    "exactitude": 2,
+    "completude": 2,
+    "nature": 2,
+    "qualite": 2,
+    "complexite": 3,
+    "justification": "Le résumé contient plusieurs inexactitudes factuelles : la répartition des types de commits (16 fonctionnalités, 4 docs, 3 tests, 3 refactorings, 3 autres) ne correspond pas aux commits réels, le nombre de commits de test est sous-estimé (5 au lieu de 3) et aucun commit de correction n'est identifié à tort. De plus, des contributions importantes (helpers_code.py, data.py, util.py, settings.py, team2.md) sont omises. Les métriques de complexité sont plausibles mais non vérifiables."
+  },
+  {
+    "contributeur": "Rohit Nair",
+    "methode": "llm",
+    "exactitude": 3,
+    "completude": 4,
+    "nature": 4,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé contient une imprécision factuelle : la classe Num a été développée dans num/num.py puis supprimée, et l'utilisation du helper per est attribuée à tort au commit d2c619e. Les contributions principales sont bien couvertes, mais la suppression du dossier num et quelques commits mineurs sont omis. La nature du travail est globalement bien décrite, la qualité des commits (messages, nettoyage, liens) est correctement jugée, et l'évaluation de la complexité (modérée pour le code, faible pour la documentation) est adéquate."
+  },
+  {
+    "contributeur": "DEEP MEHTA",
+    "methode": "classique",
+    "exactitude": 5,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé présente des statistiques précises et cohérentes avec les commits réels : la répartition des types de commits, la distribution des lignes modifiées, les fichiers principaux et les métriques de qualité et de complexité sont toutes vérifiables et exactes. Aucune contribution majeure n'est omise, et l'analyse reflète fidèlement la nature du travail effectué."
+  },
+  {
+    "contributeur": "Pritesh",
+    "methode": "classique",
+    "exactitude": 2,
+    "completude": 2,
+    "nature": 2,
+    "qualite": 2,
+    "complexite": 3,
+    "justification": "Le résumé contient plusieurs erreurs factuelles : la classification des commits (8 fonctionnalité, 5 test, 4 autre, 1 refactorisation, 1 correction, 1 documentation) ne correspond pas aux 20 commits réels (on compte 3 commits de documentation, 6 messages vagues au lieu de 1, et une répartition différente). Les fichiers principaux omettent csv_lua/data.py et les fichiers de test. Les métriques de qualité (5 commits de test, 1 de correction) sont inexactes. Des contributions majeures (évaluation d'équipe, résolution de conflits, nettoyage) sont absentes. La complexité (lignes par commit, nombre de fonctions) semble plausible mais la complexité cyclomatique n'est pas vérifiable."
+  },
+  {
+    "contributeur": "Aditya Khadse",
+    "methode": "llm",
+    "exactitude": 5,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé est exhaustif et précis, couvrant toutes les contributions majeures (documentation, CLI, refactorisation, moteur de tests, CI) avec des références de commits pertinentes. Les faits sont vérifiables dans les commits fournis, la qualité du travail (messages clairs, améliorations de lisibilité, complexité algorithmique) est correctement évaluée. Aucune contribution importante n'est omise."
+  },
+  {
+    "contributeur": "DEEP MEHTA",
+    "methode": "llm",
+    "exactitude": 5,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé reflète fidèlement l'ensemble des contributions du développeur, couvrant la documentation, l'intégration continue, les tests, le nouveau package csv_lua et l'évaluation d'équipe. Les faits sont exacts, les parties du projet touchées sont correctement identifiées, et l'évaluation de la qualité et de la complexité est pertinente. Aucune contribution majeure n'est omise."
+  },
+  {
+    "contributeur": "Anmol Lunavat",
+    "methode": "classique",
+    "exactitude": 1,
+    "completude": 2,
+    "nature": 1,
+    "qualite": 1,
+    "complexite": 2,
+    "justification": "Le résumé contient des faits inexacts : la répartition des commits (17 tests annoncés contre 28 config/CI réels) et des lignes (53 % tests invraisemblable) ne correspond pas aux commits. Il omet des contributions majeures (sym_code.py, codecov.yml, documentation README/team3.md). La nature du travail est mal classée (confusion test/config), et l'évaluation qualité/recomplexité repose sur ces données erronées."
+  },
+  {
+    "contributeur": "DEEP MEHTA",
+    "methode": "baseline",
+    "exactitude": 5,
+    "completude": 1,
+    "nature": 2,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé donne des statistiques globales exactes (23 commits, lignes, fichiers, mots-clés) mais omet l'essentiel des contributions concrètes : création du fichier CITATION.cff, refonte du README, mise en place et correction des workflows CI/CD (unit tests, documentation), ajout de modules de code (sym, settings, row), création de tests et évaluation d'équipe. Les dimensions qualité et complexité sont marquées « non évaluée », ce qui leur attribue automatiquement la note 1."
+  },
+  {
+    "contributeur": "Aditya Khadse",
+    "methode": "classique",
+    "exactitude": 3,
+    "completude": 3,
+    "nature": 3,
+    "qualite": 4,
+    "complexite": 4,
+    "justification": "Le résumé présente des statistiques globales cohérentes mais les comptes par type de commit sont inexacts (ex: 6 commits documentation au lieu de 3, 9 tests mais plus nombreux avec les doublons). Les contributions majeures comme la refactorisation complète (commit 07733d2), l'ajout de la lecture CSV/Data et les annotations de type ne sont pas mentionnées. L'évaluation de la qualité des messages est pertinente, les métriques de complexité semblent plausibles."
+  },
+  {
+    "contributeur": "Rohit Nair",
+    "methode": "baseline",
+    "exactitude": 5,
+    "completude": 1,
+    "nature": 2,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé donne des statistiques globales exactes (29 commits, ~250 lignes ajoutées, ~110 supprimées, 10 fichiers, mots-clés fréquents) mais omet entièrement les contributions majeures : implémentation de la classe Num, création du module helpers, travail sur data.py et util.py, rédaction des évaluations d'équipe. La qualité et la complexité sont marquées « non évaluée », ce qui leur attribue automatiquement la note minimale."
+  },
+  {
+    "contributeur": "Aditya Khadse",
+    "methode": "baseline",
+    "exactitude": 5,
+    "completude": 1,
+    "nature": 1,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé fournit des statistiques exactes (22 commits, 856 ajouts, 403 suppressions, 17 fichiers) et des mots-clés pertinents, mais ne décrit aucune contribution concrète ni les parties du projet modifiées. Les dimensions qualité et complexité sont explicitement non évaluées, ce qui les pénalise automatiquement. L'essentiel des contributions (refactoring, moteur de tests, CI, documentation) est absent du résumé."
+  },
+  {
+    "contributeur": "Pritesh",
+    "methode": "llm",
+    "exactitude": 4,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé est globalement exact et complet, mais présente une inexactitude mineure : le module Addition n'a pas été « déplacé » vers code/ mais supprimé (revert) puis recréé. Toutes les contributions majeures sont couvertes, la nature du travail est bien décrite, l'évaluation de la qualité (tests, nettoyage, messages de commit, documentation) est juste, et la complexité algorithmique (fonction per, échantillonnage aléatoire dans Num.add) est correctement identifiée."
+  },
+  {
+    "contributeur": "Anmol Lunavat",
+    "methode": "baseline",
+    "exactitude": 3,
+    "completude": 2,
+    "nature": 2,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé indique 36 commits alors que seuls 20 commits sont présents dans les données fournies, ce qui constitue une inexactitude factuelle. Les contributions majeures (création de la classe Cols, modification de Sym, configuration CI/CD, badges, rapport d'évaluation) ne sont pas décrites, seulement des statistiques agrégées. Les dimensions qualité et complexité sont explicitement marquées « non évaluée », ce qui leur vaut la note minimale selon la grille."
+  },
+  {
+    "contributeur": "Pritesh",
+    "methode": "baseline",
+    "exactitude": 4,
+    "completude": 1,
+    "nature": 2,
+    "qualite": 1,
+    "complexite": 1,
+    "justification": "Le résumé se limite à des statistiques globales (nombre de commits, lignes, fichiers) et quelques mots-clés, sans décrire les contributions substantielles comme l'implémentation de la classe Num avec échantillonnage réservoir, le module data.py, ni la rédaction de l'évaluation d'équipe. Les dimensions qualité et complexité sont explicitement non évaluées, ce qui les rend absentes. Les faits chiffrés semblent exacts mais l'essentiel du travail est omis."
+  },
+  {
+    "contributeur": "Anmol Lunavat",
+    "methode": "llm",
+    "exactitude": 5,
+    "completude": 5,
+    "nature": 5,
+    "qualite": 5,
+    "complexite": 5,
+    "justification": "Le résumé reflète fidèlement l'ensemble des commits : initialisation du projet, mise en place et itérations du workflow CI/CD, ajout de badges, développement de la classe Cols et de la fonction d'entropie, ainsi que la configuration complète de la couverture de code. Toutes les contributions significatives sont mentionnées avec une description précise de leur nature, qualité et complexité algorithmique."
+  }
+]

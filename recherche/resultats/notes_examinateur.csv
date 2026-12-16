@@ -1,0 +1,16 @@
+﻿contributeur,methode,exactitude,completude,nature,qualite,complexite
+Rohit Nair,classique,2,2,2,2,3
+Rohit Nair,llm,3,4,4,5,5
+DEEP MEHTA,classique,5,5,5,5,5
+Pritesh,classique,2,2,2,2,3
+Aditya Khadse,llm,5,5,5,5,5
+DEEP MEHTA,llm,5,5,5,5,5
+Anmol Lunavat,classique,1,2,1,1,2
+DEEP MEHTA,baseline,5,1,2,1,1
+Aditya Khadse,classique,3,3,3,4,4
+Rohit Nair,baseline,5,1,2,1,1
+Aditya Khadse,baseline,5,1,1,1,1
+Pritesh,llm,4,5,5,5,5
+Anmol Lunavat,baseline,3,2,2,1,1
+Pritesh,baseline,4,1,2,1,1
+Anmol Lunavat,llm,5,5,5,5,5

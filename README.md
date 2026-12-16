@@ -101,6 +101,22 @@ elle contient le jeton GitHub de l'utilisateur).
 Une analyse peut être supprimée (le registre d'erreurs est conservé). Une analyse coupée par
 l'arrêt de l'application est marquée « interrompue » au redémarrage.
 
+## Résultats de la recherche
+
+Dépôt étudié : `alunavat/csc510-22-group-5` (5 étudiants, 130 commits utiles). Notes moyennes de
+l'examinateur, de 1 à 5 :
+
+| Méthode | Exactitude | Complétude | Nature | Qualité | Complexité | Moyenne |
+|---|---|---|---|---|---|---|
+| Baseline (lignes + TF-IDF) | 4,4 | 1,2 | 1,8 | 1,0 | 1,0 | 1,88 |
+| Méthode classique (règles + lizard) | 2,6 | 2,8 | 2,6 | 2,8 | 3,4 | 2,84 |
+| **LLM** | 4,4 | **4,8** | **4,8** | **5,0** | **5,0** | **4,80** |
+
+Le LLM fait au moins aussi bien que les autres méthodes pour chacun des cinq contributeurs ; avec
+cinq contributeurs, le test de Wilcoxon ne peut pas conclure (p = 0,0625 et 0,125). Le vérificateur
+confirme 49 des 55 affirmations. Résumé et vérification : 39 appels, environ 100 secondes de calcul,
+coût nul (offres gratuites). Détails : `recherche/resultats/` et le rapport (`rapport/main.pdf`).
+
 ## Choix techniques
 
 | Sujet | Choix | Raison |
@@ -117,5 +133,6 @@ l'arrêt de l'application est marquée « interrompue » au redémarrage.
 Un seul dépôt de 5 contributeurs (le test de Wilcoxon ne peut pas conclure) ; un seul modèle
 d'examinateur ; quotas des offres gratuites ; le code envoyé à un modèle gratuit peut être
 conservé par le fournisseur ; complexité lizard non calculée par l'application (API GitHub).
-Les perspectives (trois dépôts, expériences d'ablation, boucle de rétroaction, export du
-rapport, PostgreSQL) sont détaillées dans le rapport.
+**Perspectives** (non réalisées, détaillées dans le rapport) : étendre l'étude à trois dépôts
+pour atteindre 15 à 20 contributeurs, expériences d'ablation, boucle de rétroaction, export du
+rapport, PostgreSQL.

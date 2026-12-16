@@ -26,4 +26,24 @@ PostgreSQL & Remplacer SQLite & Plusieurs utilisateurs en même temps, déploiem
 
 \section{Conclusion}
 
-\textcolor{orange}{\textbf{[Conclusion rédigée après les résultats de la relance complète.]}}
+Git-Summary AI montre, sur un projet réel de cinq étudiants, qu'un LLM décrit la contribution de
+chacun nettement mieux que des méthodes simples. Les quatre conditions posées en introduction
+donnent le bilan suivant :
+\begin{enumerate}
+  \item \textbf{Il fait mieux} : 4,8 sur 5 contre 2,8 pour la méthode classique et 1,9 pour la
+        baseline, pour chacun des cinq contributeurs. La différence n'est pas statistiquement
+        prouvée : il faudrait 15 à 20 contributeurs.
+  \item \textbf{Il traite ce que les autres ne savent pas traiter} : qualité et complexité notées
+        5 sur 5, contre 3,4 au mieux pour les méthodes sans LLM.
+  \item \textbf{Son coût est acceptable} : une vingtaine de secondes de calcul par étudiant, avec des
+        modèles gratuits ; seules les limites de débit des offres gratuites allongent la durée.
+  \item \textbf{Ses erreurs sont en partie maîtrisées} : le vérificateur confirme 89\,\% des affirmations
+        et a repéré l'erreur relevée par l'examinateur, mais le score global ne classe pas bien les
+        résumés. La validation humaine reste donc indispensable ; l'application la rend simple, avec
+        les affirmations douteuses en rouge et un registre d'erreurs.
+\end{enumerate}
+
+Le projet livre ainsi un pipeline réutilisable, une évaluation reproductible et une application
+utilisable par un enseignant. Les suites prioritaires sont l'élargissement à trois dépôts, pour
+rendre la comparaison statistiquement concluante, et la boucle de rétroaction, pour que les
+corrections des enseignants améliorent les analyses suivantes.

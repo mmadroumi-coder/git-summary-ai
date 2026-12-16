@@ -74,13 +74,15 @@ def appeler(config, role, messages, max_tokens=3000):
         client = _client(config, service)
         # Sur OpenRouter, pas de limite de tokens par minute : on laisse de la place aux modèles
         # qui « réfléchissent » avant de répondre
-        reserve = max(max_tokens, 8000) if service == "openrouter" else max_tokens
+        reserve = max(max_tokens, 16000) if service == "openrouter" else max_tokens
+        # OpenRouter : la réflexion est plafonnée, pour qu'il reste toujours de la place pour la réponse
+        extra = {"reasoning": {"max_tokens": 6000}} if service == "openrouter" else None
         refus = 0
         for essai in range(8):
             t0 = time.time()
             try:
                 rep = client.chat.completions.create(model=modele, messages=messages,
-                                                     temperature=0.2, max_tokens=reserve)
+                                                     temperature=0.2, max_tokens=reserve, extra_body=extra)
                 choix = rep.choices[0]
                 texte = choix.message.content or ""
                 if "{" not in texte:   # modèles qui « réfléchissent » : la réponse peut être ailleurs

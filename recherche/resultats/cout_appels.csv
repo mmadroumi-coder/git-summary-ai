@@ -1,0 +1,4 @@
+﻿role,modele,appels,tokens_entree,tokens_sortie,duree_s
+analyste,openai/gpt-oss-120b,20,51728,31026,76.5
+examinateur,nvidia/nemotron-3-ultra-550b-a55b:free,16,130130,63729,1806.1
+verificateur,qwen/qwen3.8-27b,19,57744,5812,22.5
