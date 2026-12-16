@@ -1,4 +1,7 @@
-"""Brique 7 : l'analyste (LLM) écrit le résumé d'un contributeur, en affirmations liées aux commits."""
+"""Brique 7 : l'analyste (LLM) écrit le résumé d'un contributeur, en affirmations liées aux commits.
+
+rappel (facultatif) : fonction appelée après chaque appel au LLM, pour suivre la progression.
+"""
 from .decoupage import estimer_tokens
 from . import llm, prompts
 
@@ -13,12 +16,14 @@ def _nettoyer(affirmations):
     return propres
 
 
-def resumer(auteur, decoupe, config):
+def resumer(auteur, decoupe, config, rappel=None):
+    rappel = rappel or (lambda detail: None)
     langue = config["langue"]
     lots = decoupe["lots"]
     if len(lots) == 1:
         branche = "appel unique"
         rep = llm.appeler(config, "analyste", prompts.analyste_lot(auteur, lots[0], langue))
+        rappel("résumé")
         return _nettoyer(rep.get("affirmations")), branche, 1
 
     branche = "lots puis synthèse"
@@ -28,6 +33,7 @@ def resumer(auteur, decoupe, config):
         rep = llm.appeler(config, "analyste", prompts.analyste_lot(auteur, lot, langue))
         partielles.extend(_nettoyer(rep.get("affirmations")))
         appels += 1
+        rappel(f"lot {i}/{len(lots)}")
 
     # Synthèse hiérarchique si la liste des affirmations partielles dépasse le budget
     budget = config["budget_tokens"]
@@ -45,6 +51,7 @@ def resumer(auteur, decoupe, config):
             rep = llm.appeler(config, "analyste", prompts.analyste_synthese(auteur, g, langue))
             nouvelles.extend(_nettoyer(rep.get("affirmations")))
             appels += 1
+            rappel("synthèse intermédiaire")
         if len(nouvelles) >= len(partielles):   # sécurité : éviter une boucle sans fin
             partielles = nouvelles
             break
@@ -52,4 +59,5 @@ def resumer(auteur, decoupe, config):
 
     print("    synthèse")
     rep = llm.appeler(config, "analyste", prompts.analyste_synthese(auteur, partielles, langue))
+    rappel("synthèse")
     return _nettoyer(rep.get("affirmations")), branche, appels + 1

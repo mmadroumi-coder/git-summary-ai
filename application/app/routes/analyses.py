@@ -9,6 +9,7 @@ from ..db import session
 from ..models import Affirmation, Analyse, Resume
 from ..pipeline.config import charger_config
 from ..services import analyse as service_analyse
+from ..services.analyse import EN_COURS
 from ..services import github
 from ..web import gabarits, page, utilisateur_connecte
 
@@ -91,3 +92,21 @@ def rapport(s, a):
         "confiance": [c["r"].score_confiance for c in cartes],
     }
     return {"cartes": cartes, "graphiques": graphiques, "seuil": seuil}
+
+
+@router.post("/analyses/{analyse_id}/supprimer",
+             summary="Supprime une analyse, ses résumés et ses affirmations (le registre d'erreurs est conservé)")
+def supprimer(request: Request, analyse_id: int, s: Session = Depends(session)):
+    a = _analyse(s, analyse_id)
+    u = utilisateur_connecte(request, s)
+    if a.utilisateur_id and (not u or u.id != a.utilisateur_id):
+        raise HTTPException(403, "Cette analyse appartient à un autre utilisateur.")
+    if a.statut in EN_COURS:
+        raise HTTPException(409, "Analyse en cours : attendez qu'elle se termine avant de la supprimer.")
+    for r in s.exec(select(Resume).where(Resume.analyse_id == a.id)).all():
+        for x in s.exec(select(Affirmation).where(Affirmation.resume_id == r.id)).all():
+            s.delete(x)
+        s.delete(r)
+    s.delete(a)
+    s.commit()
+    return RedirectResponse("/depots" if u else "/", status_code=303)

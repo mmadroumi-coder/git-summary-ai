@@ -7,6 +7,10 @@
     <div class="small text-secondary">{{ a.nb_commits }} commits utiles · {{ cartes|length }} contributeurs ·
       rapport en {{ a.langue }} · {{ a.configuration }}</div>
   </div>
+  <form method="post" action="/analyses/{{ a.id }}/supprimer" class="d-inline"
+      onsubmit="return confirm('Supprimer cette analyse et ses résumés ? Le registre d\'erreurs est conservé.');">
+  <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+</form>
 </div>
 
 <!-- F6 : indicateurs et graphiques -->

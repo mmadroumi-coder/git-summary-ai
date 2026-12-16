@@ -14,6 +14,10 @@ from openai import APIConnectionError, APIStatusError, OpenAI, RateLimitError
 from .config import chemin
 
 _clients = {}
+
+
+class RequeteTropGrosse(Exception):
+    """Erreur 413 : la demande dépasse ce que le modèle accepte en une minute (texte + réponse réservée)."""
 _satures = set()   # modèles déclarés saturés pendant cette exécution
 
 
@@ -39,25 +43,44 @@ def _journal(entree):
         f.write(json.dumps(entree, ensure_ascii=False) + "\n")
 
 
+def _candidats(role_cfg):
+    """Liste ordonnée des (service, modèle) à essayer : le principal, puis les secours.
+
+    Un secours s'écrit soit comme un simple nom de modèle (même service que le principal),
+    soit comme {service: ..., modele: ...} pour un modèle d'un autre service.
+    """
+    liste = [(role_cfg["service"], role_cfg["modele"])]
+    for s in role_cfg.get("secours", []):
+        if isinstance(s, dict):
+            liste.append((s["service"], s["modele"]))
+        else:
+            liste.append((role_cfg["service"], s))
+    return liste
+
+
 def appeler(config, role, messages, max_tokens=3000):
     """Appelle le modèle du rôle donné et renvoie la réponse JSON (dictionnaire).
 
-    Si le rôle a des modèles de « secours » (config.yaml) et que le modèle principal
-    refuse 3 fois de suite (saturation), on passe au modèle suivant de la liste.
+    Passage au modèle de secours suivant (config.yaml) quand le modèle refuse 3 fois de suite
+    pour cause de limite (erreur 429), ou tout de suite quand il demande d'attendre plus d'une
+    minute (limite journalière). Un modèle déclaré saturé est évité jusqu'à la fin de l'exécution.
     """
-    r = config["roles"][role]
-    modeles = [r["modele"]] + list(r.get("secours", []))
-    client = _client(config, r["service"])
+    candidats = _candidats(config["roles"][role])
     derniere_erreur = None
-    for modele in modeles:
-        if modele in _satures and modele != modeles[-1]:
+    for n, (service, modele) in enumerate(candidats):
+        dernier = n == len(candidats) - 1
+        if modele in _satures and not dernier:
             continue
+        client = _client(config, service)
+        # Sur OpenRouter, pas de limite de tokens par minute : on laisse de la place aux modèles
+        # qui « réfléchissent » avant de répondre
+        reserve = max(max_tokens, 8000) if service == "openrouter" else max_tokens
         refus = 0
         for essai in range(8):
             t0 = time.time()
             try:
                 rep = client.chat.completions.create(model=modele, messages=messages,
-                                                     temperature=0.2, max_tokens=max_tokens)
+                                                     temperature=0.2, max_tokens=reserve)
                 choix = rep.choices[0]
                 texte = choix.message.content or ""
                 if "{" not in texte:   # modèles qui « réfléchissent » : la réponse peut être ailleurs
@@ -66,18 +89,19 @@ def appeler(config, role, messages, max_tokens=3000):
                     chemin("resultats", "derniere_reponse_invalide.txt").write_text(
                         f"modèle : {modele}\nfin : {choix.finish_reason}\n\n{texte}", encoding="utf-8")
                 u = rep.usage
-                _journal({"role": role, "modele": modele, "duree_s": round(time.time() - t0, 1),
+                _journal({"role": role, "service": service, "modele": modele,
+                          "duree_s": round(time.time() - t0, 1),
                           "tokens_entree": getattr(u, "prompt_tokens", None),
                           "tokens_sortie": getattr(u, "completion_tokens", None)})
                 return extraire_json(texte)
             except RateLimitError as e:
                 refus += 1
                 derniere_erreur = e
-                if refus >= 3 and modele != modeles[-1]:
+                attente = _attente(e, essai)
+                if not dernier and (refus >= 3 or attente > 60):
                     print(f"    {modele} saturé ({_detail(e)}) : passage au modèle de secours")
                     _satures.add(modele)
                     break
-                attente = _attente(e, essai)
                 print(f"    limite de débit atteinte ({_detail(e)}), nouvel essai dans {attente} s")
                 time.sleep(attente)
             except (APIConnectionError, ValueError, json.JSONDecodeError) as e:
@@ -85,6 +109,8 @@ def appeler(config, role, messages, max_tokens=3000):
                 time.sleep(5)
                 derniere_erreur = e
             except APIStatusError as e:
+                if e.status_code == 413:
+                    raise RequeteTropGrosse(_detail(e)) from e
                 if e.status_code >= 500:
                     print(f"    service indisponible ({e.status_code}), nouvel essai dans 15 s")
                     time.sleep(15)

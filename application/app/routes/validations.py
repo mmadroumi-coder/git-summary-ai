@@ -40,7 +40,8 @@ def valider(resume_id: int, decision: str = Form(...), type_erreur: str = Form("
 @router.get("/registre", summary="Registre d'erreurs (page)")
 def registre(request: Request, s: Session = Depends(session)):
     lignes = s.exec(select(Correction).order_by(Correction.date.desc())).all()
-    return page(request, "registre.html", s, lignes=lignes)
+    existantes = set(s.exec(select(Analyse.id)).all())
+    return page(request, "registre.html", s, lignes=lignes, existantes=existantes)
 
 
 @router.get("/registre.csv", summary="Registre d'erreurs (export CSV)")

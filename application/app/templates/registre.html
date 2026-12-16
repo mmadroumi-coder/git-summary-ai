@@ -14,7 +14,8 @@
   {% for c in lignes %}
     <tr>
       <td class="small">{{ c.date.strftime('%d/%m/%Y %H:%M') }}</td>
-      <td><a href="/analyses/{{ c.analyse_id }}#resume-{{ c.resume_id }}">{{ c.depot }}</a></td>
+      <td>{% if c.analyse_id in existantes %}<a href="/analyses/{{ c.analyse_id }}#resume-{{ c.resume_id }}">{{ c.depot }}</a>
+          {% else %}{{ c.depot }} <span class="small text-secondary">(analyse supprimée)</span>{% endif %}</td>
       <td>{{ c.contributeur }}</td>
       <td>{{ c.decision }}</td>
       <td>{{ c.type_erreur }}</td>

@@ -6,7 +6,7 @@ import json
 import time
 from collections import Counter
 
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from ..db import moteur
 from ..models import Affirmation, Analyse, Resume, Utilisateur, maintenant
@@ -48,6 +48,24 @@ def indicateurs(commits_auteur):
     }
 
 
+EN_COURS = ("en attente", "extraction", "analyse")
+
+
+def marquer_interrompues():
+    """Au démarrage : une analyse restée « en cours » a été coupée par l'arrêt de l'application.
+
+    Elle tournait dans le programme uvicorn, qui s'est arrêté avec elle ; sans ce marquage,
+    sa page attendrait indéfiniment.
+    """
+    with Session(moteur) as s:
+        for a in s.exec(select(Analyse).where(Analyse.statut.in_(EN_COURS))).all():
+            a.statut, a.etape = "erreur", "Interrompue"
+            a.erreur = ("Analyse interrompue : l'application a été arrêtée pendant l'analyse. "
+                        "Relancez-la depuis « Mes dépôts ».")
+            s.add(a)
+        s.commit()
+
+
 def lancer(analyse_id):
     config = charger_config()
     with Session(moteur) as s:
@@ -84,13 +102,26 @@ def lancer(analyse_id):
         _maj(analyse_id, statut="analyse", nb_commits=len(propres), progression=PART_EXTRACTION,
              duree_estimee_s=total * 25, etape=f"{len(groupes)} contributeurs à analyser")
 
-        # 3. Analyse de chaque contributeur par le LLM, vérification, score de confiance
-        fait, t0 = 0, time.time()
+        # 3. Analyse de chaque contributeur par le LLM, vérification, score de confiance.
+        # La barre avance après CHAQUE appel au LLM (pas seulement après chaque contributeur).
+        suivi = {"fait": 0, "t0": time.time(), "titre": ""}
+
+        def avance(detail):
+            suivi["fait"] += 1
+            fait = suivi["fait"]
+            ecoule = time.time() - suivi["t0"]
+            _maj(analyse_id,
+                 progression=PART_EXTRACTION + (100 - PART_EXTRACTION) * min(fait, total - 1) // total,
+                 duree_estimee_s=int(ecoule / fait * max(total - fait, 1)),
+                 etape=f"{suivi['titre']} : {detail} fait")
+
+        cumul = 0
         for n, (auteur, cs) in enumerate(groupes.items(), 1):
-            _maj(analyse_id, etape=f"Analyse de {auteur} ({n}/{len(groupes)})")
+            suivi["titre"] = f"Analyse de {auteur} ({n}/{len(groupes)})"
+            _maj(analyse_id, etape=suivi["titre"])
             d = decoupes[auteur]
-            affirmations, branche, _ = analyste.resumer(auteur, d, config)
-            confiance.verifier(affirmations, cs, config)
+            affirmations, branche, _ = analyste.resumer(auteur, d, config, rappel=avance)
+            confiance.verifier(affirmations, cs, config, rappel=avance)
             sc = confiance.score(affirmations, d)
             with Session(moteur) as s:
                 res = Resume(analyse_id=analyse_id, contributeur=auteur, branche=branche,
@@ -103,10 +134,9 @@ def lancer(analyse_id):
                                       commits=json.dumps(aff["commits"]), confirmee=aff["confirmee"],
                                       raison=aff["raison"]))
                 s.commit()
-            fait += unites[auteur]
-            ecoule = time.time() - t0
-            _maj(analyse_id, progression=PART_EXTRACTION + (100 - PART_EXTRACTION) * fait // total,
-                 duree_estimee_s=int(ecoule / fait * (total - fait)))
+            # L'estimation du nombre d'appels peut être fausse : on se recale après chaque contributeur
+            cumul += unites[auteur]
+            suivi["fait"] = max(suivi["fait"], cumul)
 
         _maj(analyse_id, statut="terminée", progression=100, duree_estimee_s=0, etape="Terminé",
              fin=maintenant())

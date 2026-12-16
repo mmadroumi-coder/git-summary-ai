@@ -44,6 +44,19 @@ services:
     url: https://openrouter.ai/api/v1
     cle: OPENROUTER_API_KEY
 
+# Modèles par rôle, tous gratuits (validés le 14 décembre).
+# Sur Groq, les modèles ont tous les mêmes limites (8 000 tokens par minute, 200 000 et 100 requêtes
+# par jour, comptés PAR MODÈLE) : on prend le plus puissant, et un autre modèle Groq en secours a
+# son propre quota. OpenRouter : pas de limite par minute, mais 50 appels par jour pour tout le compte.
 roles:
-  analyste:     {service: groq, modele: openai/gpt-oss-120b}
-  verificateur: {service: groq, modele: qwen/qwen3.8-27b}
+  analyste:
+    service: groq
+    modele: openai/gpt-oss-120b
+    secours:
+      - {service: groq, modele: openai/gpt-oss-20b}
+      - {service: openrouter, modele: nvidia/nemotron-3-ultra-550b-a55b:free}
+  verificateur:
+    service: groq
+    modele: qwen/qwen3.8-27b
+    secours:
+      - {service: openrouter, modele: nvidia/nemotron-3-ultra-550b-a55b:free}

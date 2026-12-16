@@ -9,7 +9,11 @@
   {% for a in analyses %}
   <li class="list-group-item d-flex justify-content-between">
     <a href="/analyses/{{ a.id }}">{{ a.depot }}</a>
-    <span class="small text-secondary">{{ a.debut.strftime('%d/%m %H:%M') }} · {{ a.statut }}</span>
+    <span class="small text-secondary">{{ a.debut.strftime('%d/%m %H:%M') }} · {{ a.statut }}
+      {% if a.statut in ("terminée", "erreur") %}<form method="post" action="/analyses/{{ a.id }}/supprimer" class="d-inline"
+      onsubmit="return confirm('Supprimer cette analyse et ses résumés ? Le registre d\'erreurs est conservé.');">
+  <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+</form>{% endif %}</span>
   </li>
   {% endfor %}
 </ul>

@@ -9,9 +9,12 @@ from .decoupage import court, estimer_tokens, texte_commit
 from . import llm, prompts
 
 POIDS_VERIFICATION, POIDS_LECTURE = 0.6, 0.4
+MARGE = 1.4   # majoration de l'estimation du nombre de tokens (voir verifier)
 
 
-def verifier(affirmations, commits_auteur, config):
+def verifier(affirmations, commits_auteur, config, rappel=None):
+    """rappel (facultatif) : fonction appelée après chaque appel au vérificateur."""
+    rappel = rappel or (lambda detail: None)
     budget = config["budget_tokens"]
     par_hash = {court(c["hash"]): c for c in commits_auteur}
     for i, a in enumerate(affirmations, 1):
@@ -27,29 +30,55 @@ def verifier(affirmations, commits_auteur, config):
             a["commits"] = valides
             a_verifier.append(a)
 
-    # Groupes d'affirmations dont les commits cités tiennent dans le budget
-    groupes, courant, hashs = [], [], set()
+    # Groupes d'affirmations dont le prompt COMPLET (consigne + affirmations + commits cités)
+    # tient dans le budget. Estimation majorée (MARGE) : pour du code, le modèle compte plus de
+    # tokens que l'estimation « 3 caractères = 1 token ».
+    langue = config["langue"]
+
+    def preuves_de(groupe, limite):
+        hs = sorted({h for a in groupe for h in a["commits"]})
+        return "\n\n".join(texte_commit(par_hash[h], limite)[0] for h in hs)
+
+    def taille(groupe, limite):
+        messages = prompts.verificateur(groupe, preuves_de(groupe, limite), langue)
+        return int(estimer_tokens("".join(m["content"] for m in messages)) * MARGE)
+
+    groupes, courant = [], []
     for a in a_verifier:
-        nouveaux = hashs | set(a["commits"])
-        taille = sum(estimer_tokens(texte_commit(par_hash[h], 40)[0]) for h in nouveaux)
-        if courant and taille > budget:
-            groupes.append((courant, hashs))
-            courant, nouveaux = [], set(a["commits"])
+        if courant and taille(courant + [a], 40) > budget:
+            groupes.append(courant)
+            courant = []
         courant.append(a)
-        hashs = nouveaux
     if courant:
-        groupes.append((courant, hashs))
+        groupes.append(courant)
 
     appels = 0
-    for groupe, hs in groupes:
-        limite = 40
-        preuves = "\n\n".join(texte_commit(par_hash[h], limite)[0] for h in sorted(hs))
-        while estimer_tokens(preuves) > budget and limite > 5:
-            limite //= 2
-            preuves = "\n\n".join(texte_commit(par_hash[h], limite)[0] for h in sorted(hs))
-        rep = llm.appeler(config, "verificateur", prompts.verificateur(groupe, preuves, config["langue"]),
-                          max_tokens=2500)
+    file = [(g, 40) for g in groupes]   # (groupe d'affirmations, lignes montrées par fichier au plus)
+    while file:
+        groupe, limite = file.pop(0)
+        while taille(groupe, limite) > budget and limite > 5:
+            limite //= 2          # moins de lignes montrées par fichier
+        if taille(groupe, limite) > budget and len(groupe) > 1:
+            moitie = len(groupe) // 2   # encore trop gros : on coupe le groupe en deux
+            file[:0] = [(groupe[:moitie], limite), (groupe[moitie:], limite)]
+            continue
+        try:
+            # Réponse réservée : 1 200 tokens (les verdicts en font 100 à 300) ; Groq compte
+            # cette réserve dans la taille de la demande.
+            rep = llm.appeler(config, "verificateur",
+                              prompts.verificateur(groupe, preuves_de(groupe, limite), langue), max_tokens=1200)
+        except llm.RequeteTropGrosse:
+            # Le service refuse malgré l'estimation : on réduit encore, puis on réessaie
+            if limite > 5:
+                file.insert(0, (groupe, limite // 2))
+            elif len(groupe) > 1:
+                moitie = len(groupe) // 2
+                file[:0] = [(groupe[:moitie], limite), (groupe[moitie:], limite)]
+            else:
+                groupe[0]["raison"] = "trop long à vérifier en un appel"
+            continue
         appels += 1
+        rappel("vérification")
         verdicts = {int(v.get("id", -1)): v for v in rep.get("verdicts", []) if isinstance(v, dict)}
         for a in groupe:
             v = verdicts.get(a["id"])

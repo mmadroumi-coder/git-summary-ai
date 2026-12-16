@@ -2,7 +2,11 @@
      {% if a.statut != "erreur" %}hx-get="/analyses/{{ a.id }}/progression" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
   <div class="card-body">
     {% if a.statut == "erreur" %}
-      <div class="alert alert-danger mb-0"><strong>L'analyse a échoué.</strong> {{ a.erreur }}</div>
+      <div class="alert alert-danger"><strong>L'analyse a échoué.</strong> {{ a.erreur }}</div>
+      <form method="post" action="/analyses/{{ a.id }}/supprimer" class="d-inline"
+      onsubmit="return confirm('Supprimer cette analyse et ses résumés ? Le registre d\'erreurs est conservé.');">
+  <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+</form>
     {% else %}
       <div class="d-flex justify-content-between small mb-1">
         <span>{{ a.etape or "En attente" }}</span><span>{{ a.progression }} %</span>

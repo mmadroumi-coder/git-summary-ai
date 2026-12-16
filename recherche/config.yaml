@@ -15,8 +15,8 @@ nettoyage:
   # Fichiers sans intérêt pour juger un contributeur (motifs de type « joker »)
   exclus:
     - get-pip.py            # script tiers recopié (32 000 lignes)
-    - html/*                # documentation générée automatiquement
-    - docs/out/*
+    - html/*                # documentation générée automatiquement (docs/out/ est gardé :
+                            # évaluations des autres équipes écrites à la main)
     - "*.html"
     - "*.csv"               # données
     - "*.png"

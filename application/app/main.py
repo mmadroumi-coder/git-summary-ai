@@ -15,12 +15,14 @@ from .db import creer_tables
 from .routes import analyses, auth, depots, validations
 from .routes.analyses import LANGUES
 from .routes.validations import TYPES_ERREUR
+from .services.analyse import marquer_interrompues
 from .web import gabarits
 
 
 @asynccontextmanager
 async def demarrage(app):
     creer_tables()
+    marquer_interrompues()
     yield
 
 
