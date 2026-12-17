@@ -1,37 +1,132 @@
-\section{Introduction}
+\chapter{Introduction}
+\label{chap:introduction}
 
-Dans un projet de groupe, il est difficile d'évaluer objectivement la part de travail de chaque
-membre. L'enseignant voit le résultat final, mais pas qui a écrit quoi. L'historique Git contient
-cette information, mais sous une forme peu lisible : des dizaines ou des centaines de commits,
-souvent mal commentés (« Update », « fix »).
+\section{Contexte}
 
-Le projet n\textsuperscript{o}~12 demande un outil qui lit l'historique complet d'un dépôt et
-rédige, pour chaque étudiant, un rapport sur la \textbf{nature} de son travail, sa
-\textbf{qualité} et sa \textbf{complexité}. Git-Summary AI répond à cette demande en deux volets
-menés ensemble :
+Les projets de groupe occupent une place importante dans la formation des ingénieurs : ils
+apprennent à travailler en équipe, à se répartir les tâches et à utiliser les outils de
+développement collaboratif. Leur évaluation pose pourtant une difficulté connue : l'enseignant voit
+le résultat final, mais pas la part de chacun. Une note commune récompense de la même façon
+l'étudiant qui a écrit l'essentiel du code et celui qui a peu participé.
+
+Dans un projet logiciel, cette information existe. Le système de gestion de versions Git enregistre
+chaque modification sous la forme d'un \emph{commit} : un enregistrement daté qui contient l'auteur,
+un message libre et le \emph{diff}, c'est-à-dire la liste des lignes ajoutées et supprimées dans
+chaque fichier. L'historique d'un dépôt est donc, en principe, un relevé complet de qui a fait quoi.
+En pratique, il est difficile à exploiter. Un projet d'un semestre compte des centaines de commits ;
+les messages sont souvent vagues (« Update », « fix ») et ne décrivent ni l'ampleur ni la difficulté
+du travail. Les outils de statistiques de dépôt comptent des lignes et des commits, mais un grand
+nombre de lignes peut venir d'un fichier recopié, et une correction de trois lignes peut demander
+des heures de réflexion. Lire tous les diffs à la main donne la bonne réponse, mais demande un temps
+qu'un enseignant n'a pas pour chaque équipe.
+
+Les grands modèles de langage (\emph{Large Language Models}, LLM) changent cette situation. Un LLM
+est un modèle statistique entraîné sur de très grandes quantités de texte et de code, capable de
+lire un diff et d'en produire une description en langue naturelle. Il devient alors envisageable de
+faire lire l'historique complet d'un dépôt par un LLM et de lui demander un résumé du travail de
+chaque membre. Cette possibilité soulève cependant deux questions : un LLM fait-il réellement mieux
+que des méthodes plus simples et moins coûteuses ? Et comment se fier à un texte qu'un LLM peut
+inventer en partie, un défaut appelé \emph{hallucination} \citep{huang2025hallucination} ?
+
+\section{Problématique et objectif}
+
+Le projet d'initiation n\textsuperscript{o}~12 de la filière IATD demande un outil qui lit
+l'historique d'un dépôt Git et rédige, pour chaque contributeur, un rapport sur trois dimensions :
 \begin{itemize}
-  \item \textbf{la recherche}, qui vérifie par des mesures qu'un grand modèle de langage (LLM) est
-        une solution justifiée ;
-  \item \textbf{l'application}, qui met le pipeline retenu à la disposition d'un enseignant, avec un
-        score de confiance et une validation humaine.
+  \item la \textbf{nature} du travail : code, tests, documentation, configuration, et les parties du
+        projet concernées ;
+  \item sa \textbf{qualité} : clarté des messages, présence de tests, bonnes pratiques ;
+  \item sa \textbf{complexité} : difficulté réelle des changements, au-delà du nombre de lignes.
 \end{itemize}
 
-La question de recherche est la suivante : \emph{un LLM décrit-il la contribution individuelle
-de chaque membre d'un projet mieux que des méthodes plus simples, pour un coût acceptable et avec
-des erreurs maîtrisables ?} Le recours au LLM est considéré comme justifié si les mesures montrent
-quatre choses :
+L'énoncé demande aussi de justifier le recours à un LLM par des mesures, et non de le supposer. Ce
+rapport répond donc à la question de recherche suivante :
+
+\begin{tcolorbox}[colback=fond,colframe=bleufonce,boxrule=0.6pt,arc=2pt]
+\textbf{Question de recherche.} Un LLM décrit-il la contribution individuelle de chaque membre d'un
+projet mieux que des méthodes plus simples, pour un coût acceptable et avec des erreurs maîtrisables ?
+\end{tcolorbox}
+
+Le recours au LLM sera considéré comme justifié si les mesures montrent quatre choses : il fait
+mieux qu'une baseline et qu'une méthode classique sans LLM ; il traite ce qu'elles ne savent pas
+traiter, la qualité et la complexité du code ; son coût en argent et en temps est acceptable ; ses
+erreurs sont signalées par un score de confiance et corrigées par une validation humaine.
+
+L'objectif pratique est de livrer un outil utilisable par un enseignant : une application web qui
+se connecte à GitHub, analyse un dépôt, affiche un rapport par étudiant et permet de valider ou de
+corriger chaque résumé.
+
+\section{Démarche : la recherche orientée conception}
+
+Le travail suit la démarche de la recherche orientée conception (\emph{Design Science Research
+Methodology}, DSRM) de \citet{peffers2007design}. Cette démarche convient aux travaux dont le
+résultat est un artefact, ici un pipeline et une application, et dont la valeur se mesure à sa
+capacité à résoudre un problème réel. Elle enchaîne six activités, représentées en
+figure~\ref{fig:dsrm} ; chacune correspond à un chapitre de ce rapport.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  act/.style={draw=bleufonce, fill=fond, rounded corners=3pt, align=center, text width=2.15cm, font=\small,
+              minimum height=1.55cm, inner sep=3pt},
+  fl/.style={-{Stealth[length=2.2mm]}, bleufonce, line width=0.7pt},
+  ch/.style={font=\scriptsize, text=gris, align=center}]
+\node[act] (a1) at (0,0) {Identifier le problème};
+\node[act] (a2) at (2.55,0) {Définir les objectifs};
+\node[act] (a3) at (5.1,0) {Concevoir et réaliser};
+\node[act] (a4) at (7.65,0) {Démontrer};
+\node[act] (a5) at (10.2,0) {Évaluer};
+\node[act] (a6) at (12.75,0) {Commu\-niquer};
+\foreach \i/\j in {a1/a2,a2/a3,a3/a4,a4/a5,a5/a6} \draw[fl] (\i) -- (\j);
+\draw[fl, dashed] (a5.south) -- ++(0,-0.55) -| node[ch, pos=0.25, below]{itérations : corrections après évaluation} (a3.south);
+\node[ch, above=2pt of a1] {Chap.~\ref{chap:problematique}};
+\node[ch, above=2pt of a2] {Chap.~\ref{chap:objectifs}};
+\node[ch, above=2pt of a3] {Chap.~\ref{chap:conception} et \ref{chap:realisation}};
+\node[ch, above=2pt of a4] {Chap.~\ref{chap:demonstration}};
+\node[ch, above=2pt of a5] {Chap.~\ref{chap:evaluation}};
+\node[ch, above=2pt of a6] {Ce rapport};
+\end{tikzpicture}
+\caption{Les six activités de la DSRM \citep{peffers2007design} et les chapitres correspondants.}
+\label{fig:dsrm}
+\end{figure}
+
+La démarche est itérative : une évaluation peut renvoyer à la conception. C'est ce qui s'est produit
+dans ce projet. Une première évaluation a montré que les règles de nettoyage retiraient à tort un
+travail réel des étudiants ; elles ont été corrigées et l'évaluation a été refaite
+(section~\ref{sec:iterations}). De même, les premiers essais de l'application sur de vrais dépôts
+ont révélé des erreurs de dépassement de taille, corrigées avant la démonstration.
+
+\section{Contributions}
+
+Le projet apporte quatre contributions :
 \begin{enumerate}
-  \item il fait mieux qu'une baseline et qu'une méthode classique sans LLM ;
-  \item il traite ce qu'elles ne savent pas traiter : la qualité et la complexité du code ;
-  \item son coût en argent et en temps est acceptable ;
-  \item ses erreurs sont signalées par le score de confiance et corrigées par la validation humaine.
+  \item \textbf{un pipeline} qui transforme l'historique d'un dépôt en résumés par contributeur, dont
+        chaque affirmation est liée aux commits qui la prouvent et contrôlée par un second modèle ;
+  \item \textbf{un score de confiance} calculé par le code, qui combine le résultat de ce contrôle et
+        la part du travail réellement lue par le modèle ;
+  \item \textbf{une évaluation comparative} reproductible de trois méthodes (baseline, méthode
+        classique, LLM), notées par un LLM-juge qui ignore la méthode évaluée ;
+  \item \textbf{une application web} qui met ce pipeline à la disposition d'un enseignant, avec
+        validation humaine et registre des erreurs.
 \end{enumerate}
 
-Pour respecter les délais, le périmètre a été réduit le 13 décembre 2026 : un seul dépôt de cinq
-contributeurs au lieu de trois, aucune expérience d'ablation, et les fonctionnalités F1 à F9 de
-l'application. Les éléments retirés sont présentés en perspectives (section~\ref{sec:perspectives}).
+\section{Périmètre}
 
-La suite du rapport présente l'état de l'art (section~\ref{sec:etat-art}), la démarche et ses choix
-(section~\ref{sec:demarche}), les résultats (section~\ref{sec:resultats}), l'application
-(section~\ref{sec:application}), les limites (section~\ref{sec:limites}), puis les perspectives
-et la conclusion.
+Le projet a été mené en binôme sur un semestre. Pour respecter l'échéance, le périmètre a été réduit
+le 13 décembre 2026 : l'étude porte sur un seul dépôt de cinq contributeurs au lieu de trois dépôts,
+sans expériences d'ablation, et l'application couvre les fonctionnalités F1 à F9 de l'énoncé. Les
+éléments retirés sont présentés comme perspectives (section~\ref{sec:perspectives}). Toutes les
+expériences utilisent les offres gratuites de deux fournisseurs de LLM, Groq et OpenRouter : le
+projet n'a engagé aucune dépense.
+
+\section{Organisation du rapport}
+
+Le chapitre~\ref{chap:problematique} précise le problème et situe le travail par rapport aux
+approches existantes. Le chapitre~\ref{chap:objectifs} formule les exigences auxquelles la solution
+doit répondre. Le chapitre~\ref{chap:conception} présente la conception du pipeline, de l'évaluation
+et de l'application, et le chapitre~\ref{chap:realisation} leur réalisation. Le
+chapitre~\ref{chap:demonstration} démontre l'application sur un scénario complet. Le
+chapitre~\ref{chap:evaluation} présente les résultats de la recherche et vérifie chaque exigence.
+Le chapitre~\ref{chap:conclusion} conclut, discute les limites et propose des perspectives. Les
+annexes reproduisent les consignes envoyées aux modèles et le format des données.

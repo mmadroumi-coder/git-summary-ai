@@ -1,0 +1,68 @@
+% ---------- Remerciements ----------
+\chapter*{Remerciements}
+\thispagestyle{plain}
+
+Nous remercions le Pr.~Hosni, notre encadrant, et le Pr.~Menaoui, notre co-encadrant, pour
+leur suivi et leurs conseils tout au long de ce projet d'initiation.
+
+Nous remercions également l'équipe pédagogique de la filière Intelligence Artificielle et
+Technologie des Données de l'ENSAM Meknès, qui a proposé ce sujet et défini le cadre dans lequel
+il a été mené.
+
+Ce travail s'appuie sur des outils libres (Git, PyDriller, lizard, scikit-learn, FastAPI) et sur
+les offres gratuites de Groq et d'OpenRouter, sans lesquels l'expérimentation n'aurait pas été
+possible dans le cadre d'un projet étudiant.
+
+% ---------- Résumé ----------
+\chapter*{Résumé}
+\thispagestyle{plain}
+
+Dans un projet de groupe, l'historique Git contient la trace du travail de chaque membre, mais
+sous une forme difficile à exploiter : des dizaines de commits, souvent mal décrits. Ce projet
+propose Git-Summary AI, un système qui lit l'historique d'un dépôt et rédige, pour chaque
+contributeur, un résumé de la nature, de la qualité et de la complexité de son travail. Chaque
+affirmation du résumé est liée aux commits qui la prouvent et contrôlée par un second modèle ; un
+score de confiance signale les résumés à vérifier en priorité, et un enseignant valide, corrige ou
+rejette chaque résumé.
+
+Le travail suit la démarche de la recherche orientée conception (\emph{design science}). La partie
+recherche compare trois méthodes sur un projet réel de cinq étudiants : une baseline (volume et
+mots-clés TF-IDF), une méthode classique (règles et complexité cyclomatique) et un grand modèle de
+langage (LLM). Un LLM-juge d'une autre famille note les résumés sans savoir quelle méthode les a
+produits. Le LLM obtient une note moyenne de 4,8 sur 5, contre 2,8 pour la méthode classique et 1,9
+pour la baseline, et il est le seul à évaluer la qualité et la complexité du travail ; il demande
+une vingtaine de secondes de calcul par étudiant, pour un coût nul. Avec cinq contributeurs, la
+différence n'est pas statistiquement établie, et le score de confiance repère les affirmations
+fausses une à une plus qu'il ne classe les résumés. La partie produit est une application web
+(FastAPI, SQLite) qui satisfait la totalité des exigences obligatoires.
+
+\medskip
+\noindent\textbf{Mots-clés :} grands modèles de langage, analyse de dépôts Git, résumé de
+contributions, LLM-juge, score de confiance, validation humaine.
+
+% ---------- Abstract ----------
+\chapter*{Abstract}
+\thispagestyle{plain}
+
+\begin{otherlanguage}{english}
+In student group projects, the Git history records each member's work, but in a form that is hard
+to use: dozens of often poorly described commits. This project presents Git-Summary AI, a system
+that reads a repository's history and writes, for each contributor, a summary of the nature,
+quality and complexity of their work. Every claim in a summary is linked to the commits that
+support it and checked by a second model; a confidence score flags the summaries to review first,
+and a teacher validates, corrects or rejects each summary.
+
+The work follows the design science research methodology. The research part compares three
+methods on a real five-student project: a baseline (volume and TF-IDF keywords), a classical method
+(rules and cyclomatic complexity) and a large language model (LLM). An LLM judge from another model
+family grades the summaries without knowing which method produced them. The LLM reaches an average
+score of 4.8 out of 5, against 2.8 for the classical method and 1.9 for the baseline, and it is the
+only method that assesses code quality and complexity; it needs about twenty seconds of computation
+per student, at no cost. With five contributors, the difference is not statistically established,
+and the confidence score detects wrong claims one by one rather than ranking summaries. The product
+part is a web application (FastAPI, SQLite) that meets all mandatory requirements.
+
+\medskip
+\noindent\textbf{Keywords:} large language models, Git repository mining, contribution
+summarization, LLM-as-a-judge, confidence score, human-in-the-loop.
+\end{otherlanguage}

@@ -1,0 +1,120 @@
+\chapter{Démonstration}
+\label{chap:demonstration}
+
+Ce chapitre démontre l'application sur un scénario complet : un enseignant analyse le dépôt d'un
+groupe, lit les rapports, puis valide ou corrige les résumés. Les captures d'écran ont été prises sur
+l'application lancée en local, avec le dépôt étudié au chapitre~\ref{chap:evaluation}.
+
+\section{Scénario}
+
+Un enseignant souhaite évaluer la part de chaque membre du groupe 5 du cours CSC510, dont le dépôt
+est public. Il veut un rapport en français, et il ne souhaite valider un résumé qu'après en avoir
+contrôlé les points douteux. Le scénario parcourt les fonctionnalités F1 à F9 dans l'ordre où
+l'enseignant les rencontre.
+
+\section{Connexion et choix du dépôt (F1, F2, F3)}
+
+La page d'accueil (figure~\ref{fig:cap-connexion}) explique en une phrase ce que fait l'outil et
+propose deux entrées. Le bouton « Se connecter avec GitHub » lance la connexion OAuth décrite à la
+figure~\ref{fig:oauth} ; une fois connecté, l'enseignant voit la liste de ses dépôts, privés compris.
+Sans connexion, il peut aussi coller l'adresse d'un dépôt public. Dans les deux cas, il choisit la
+langue du rapport avant de lancer l'analyse.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/capture_connexion.png}
+\caption{Page d'accueil : connexion avec GitHub ou analyse d'un dépôt public, et choix de la langue
+du rapport (F1, F2, F3).}
+\label{fig:cap-connexion}
+\end{figure}
+
+\section{Suivi de l'analyse (F4)}
+
+L'analyse dure plusieurs minutes, surtout à cause des pauses imposées par les offres gratuites. La
+page de suivi (figure~\ref{fig:cap-progression}) indique l'étape en cours, le pourcentage
+d'avancement et la durée restante estimée. Elle se met à jour toute seule toutes les deux secondes ;
+l'enseignant peut la laisser ouverte ou revenir plus tard, puisque l'analyse continue sur le serveur.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/capture_progression.png}
+\caption{Suivi d'une analyse : étape en cours, avancement et durée restante estimée (F4).}
+\label{fig:cap-progression}
+\end{figure}
+
+\section{Lecture du rapport (F5, F6, F7)}
+
+Le rapport s'ouvre sur une vue d'ensemble du groupe (figure~\ref{fig:cap-rapport}) : le nombre de
+commits utiles et de contributeurs, les modèles utilisés, puis trois graphiques qui comparent les
+membres (commits, lignes ajoutées et supprimées, score de confiance). Un encadré rappelle comment lire
+le rapport. L'enseignant voit d'un coup d'œil qu'Anmol Lunavat a fait le plus de commits, mais
+qu'Aditya Khadse a ajouté le plus de lignes : le volume seul ne suffit pas à juger.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/capture_rapport.png}
+\caption{Rapport d'une analyse : vue d'ensemble, graphiques par contributeur et début de la première
+carte (F5, F6, F7).}
+\label{fig:cap-rapport}
+\end{figure}
+
+Chaque contributeur a ensuite sa carte (figure~\ref{fig:cap-carte}). En haut, le score de confiance
+et le statut de validation ; puis les indicateurs calculés sans LLM (commits, lignes, fichiers,
+période, types de commits) ; puis les affirmations, rangées en trois colonnes : nature, qualité et
+complexité. Sous chaque affirmation, les identifiants des commits qui la prouvent sont des liens vers
+GitHub. Les affirmations que le vérificateur n'a pas confirmées sont en rouge, suivies de sa raison.
+
+Dans l'exemple de DEEP MEHTA, deux affirmations sont en rouge. La première attribue à l'étudiant des
+tests des « fonctions d'addition » ; le vérificateur répond que les commits cités ne montrent pas ce
+contenu. La seconde qualifie de « non triviale » une réorganisation que le vérificateur juge limitée
+à un renommage de dossier. L'enseignant sait ainsi exactement quoi contrôler, sans relire les
+23 commits.
+
+\section{Validation humaine et registre (F8, F9)}
+
+Sous chaque carte, un formulaire permet de valider, corriger ou rejeter le résumé
+(figure~\ref{fig:cap-carte}, en bas). Pour une correction, le résumé est proposé dans une zone de
+texte modifiable ; l'enseignant y retire ou reformule les affirmations erronées, choisit le type
+d'erreur (par exemple « affirmation inventée ») et peut ajouter un commentaire.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/capture_carte.png}
+\caption{Carte d'un contributeur : indicateurs, affirmations par dimension avec leurs commits,
+affirmations non confirmées en rouge, et formulaire de validation (F5, F7, F8).}
+\label{fig:cap-carte}
+\end{figure}
+
+Chaque décision est enregistrée dans le registre d'erreurs (figure~\ref{fig:cap-registre}), avec le
+dépôt, le contributeur, la décision, le type d'erreur, le score de confiance et le commentaire. Le
+registre garde aussi le résumé d'origine, le résumé corrigé et la configuration utilisée. Il
+s'exporte en CSV, un format que lit Excel. Sur la figure, la correction de DEEP MEHTA, au score de
+0,88, voisine avec la validation d'Anmol Lunavat, au score de 1,00.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/capture_registre.png}
+\caption{Registre d'erreurs : une ligne par décision humaine, exportable en CSV (F9).}
+\label{fig:cap-registre}
+\end{figure}
+
+\section{Documentation de l'API}
+
+FastAPI publie automatiquement la description de toutes les routes au format OpenAPI, et une page
+interactive, Swagger UI, à l'adresse \code{/docs} (figure~\ref{fig:swagger}). Les routes y sont
+regroupées par fonctionnalité de l'énoncé ; chacune peut être essayée depuis le navigateur. Cette
+documentation est toujours à jour, puisqu'elle est produite à partir du code lui-même.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/capture_swagger.png}
+\caption{Documentation interactive de l'API (Swagger UI), générée par FastAPI.}
+\label{fig:swagger}
+\end{figure}
+
+\section{Bilan de la démonstration}
+
+Le scénario montre que l'enseignant peut, sans connaître le code du projet, obtenir en quelques
+minutes un rapport par étudiant, savoir quelles affirmations contrôler en priorité, et garder une
+trace de chacune de ses décisions. La décision finale reste humaine : l'outil prépare et documente
+le jugement, il ne le remplace pas.

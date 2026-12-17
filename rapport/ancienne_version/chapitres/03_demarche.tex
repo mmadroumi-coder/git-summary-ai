@@ -165,13 +165,14 @@ Complexité & La difficulté réelle des changements est-elle bien évaluée ? \
 \end{tabularx}
 \end{table}
 
-Quatre précautions limitent les biais d'un LLM qui en juge un autre :
+Trois précautions limitent les biais d'un LLM qui en juge un autre :
 \begin{enumerate}
   \item l'examinateur est d'une autre famille de modèles que l'analyste et que le vérificateur ;
   \item la méthode est cachée : chaque résumé est noté seul, dans un ordre tiré au hasard ;
-  \item la grille est stricte et écrite dans la consigne (annexe~\ref{ann:prompts}) ;
-  \item un échantillon d'affirmations est vérifié à la main (section~\ref{sec:verif-manuelle}).
+  \item la grille est stricte et écrite dans la consigne (annexe~\ref{ann:prompts}).
 \end{enumerate}
+Une quatrième précaution était prévue : vérifier à la main un échantillon d'affirmations. Elle n'a
+pas été réalisée ; c'est une limite du travail (section~\ref{sec:limites}).
 
 Le test de Wilcoxon apparié compare les méthodes contributeur par contributeur. Avec cinq
 contributeurs, sa plus petite valeur $p$ possible est $2/2^5 = 0{,}0625$ : il ne peut jamais

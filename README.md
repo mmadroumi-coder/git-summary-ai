@@ -18,6 +18,10 @@ Le projet a deux volets :
 
 Les diagrammes d'architecture (Mermaid) sont dans [`docs/architecture.md`](docs/architecture.md).
 
+**Documentation complète** : https://git-summary-ai.readthedocs.io (installation, utilisation,
+fonctionnement du pipeline, résultats, référence du code). Pour la consulter en local :
+`pip install -r docs/requirements.txt`, puis `mkdocs serve`.
+
 ## Structure du dépôt
 
 ```

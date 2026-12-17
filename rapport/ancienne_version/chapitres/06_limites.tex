@@ -15,6 +15,7 @@ suffisent à montrer une tendance, pas à la prouver statistiquement.
 \midrule
 Un seul dépôt, cinq contributeurs & Le test de Wilcoxon ne peut pas conclure ; rien ne garantit que le résultat vaut pour d'autres équipes ou langages ; l'hypothèse sur les messages de commit pauvres n'est pas testable & Trois dépôts variés, 15 à 20 contributeurs \\
 Biais du LLM-juge & Un juge peut préférer les réponses longues ; la forme des résumés trahit en partie la méthode (seul le LLM cite des commits) & Vérification manuelle d'un échantillon ; un second examinateur \\
+Pas de vérification humaine & Les jugements du vérificateur et de l'examinateur n'ont pas été contrôlés par un humain : on ne sait pas, par exemple, si le vérificateur a eu raison de rejeter trois affirmations d'Aditya que l'examinateur acceptait & Vérifier à la main un échantillon d'affirmations et mesurer l'accord avec le vérificateur \\
 Un seul modèle d'examinateur & Les notes dépendent de ses préférences & Deux examinateurs de familles différentes \\
 Offres gratuites & Budget par appel fixé par la limite de débit ; les modèles Gemma prévus pour l'examinateur étaient saturés, Nemotron les a remplacés & Offre payante, ou modèle hébergé localement \\
 Confidentialité & Le code envoyé à un modèle gratuit peut être conservé par le fournisseur : sans conséquence pour un dépôt public, à signaler pour des dépôts d'étudiants & Modèle local ou contrat de non-conservation \\

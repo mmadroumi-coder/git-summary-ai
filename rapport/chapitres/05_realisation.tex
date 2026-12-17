@@ -1,0 +1,262 @@
+\chapter{Réalisation}
+\label{chap:realisation}
+
+Ce chapitre décrit la mise en œuvre de la conception : l'organisation du code, les deux modes
+d'extraction, le traitement des données, les appels aux LLM, puis l'application. Il se termine par
+les problèmes rencontrés en conditions réelles et leurs corrections.
+
+\section{Organisation du code}
+\label{sec:organisation}
+
+Tout le code est écrit en Python et réuni dans un seul dépôt Git, organisé en deux volets
+(extrait~\ref{ext:arbo}). Chaque fichier du pipeline correspond à une étape de la
+figure~\ref{fig:pipeline}. Le volet recherche se lance en quatre scripts numérotés ; le volet
+application est un serveur web. Les réglages (dépôt, exclusions, budget, modèles) ne sont pas écrits
+dans le code mais dans un fichier \code{config.yaml} : changer de modèle ou de dépôt ne demande
+aucune modification de code.
+
+\begin{extrait}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+git-summary-ai/
+  .env.example            noms des clés à fournir (les valeurs restent dans .env)
+  requirements.txt        bibliothèques Python
+  recherche/
+    config.yaml           dépôt, identités, exclusions, budget, modèles
+    pipeline/             extraction, nettoyage, indicateurs, decoupage,
+                          prompts, llm, analyse, confiance
+    evaluation/           baseline, methode_classique, examinateur, statistiques
+    etape1_preparation.py ... etape4_resultats.py
+    resultats/            résumés, notes, tableaux et figures
+  application/
+    app/                  main, routes/, services/, pipeline/, templates/, static/
+    donnees/              base SQLite (exclue de Git)
+  docs/                   diagrammes et explications
+  rapport/                ce rapport (LaTeX)
+\end{Verbatim}
+\caption{Organisation du dépôt du projet.}
+\label{ext:arbo}
+\end{extrait}
+
+Les clés d'accès (GitHub, Groq, OpenRouter) sont lues dans un fichier \code{.env}, exclu de Git par
+le fichier \code{.gitignore} ; seul un modèle sans valeurs, \code{.env.example}, est publié
+(contrainte C4). La base SQLite, qui contient le jeton GitHub de l'utilisateur connecté, est exclue
+de la même façon.
+
+\section{Extraction des commits}
+\label{sec:extraction}
+
+\subsection{Avec PyDriller (recherche)}
+
+PyDriller \citep{spadini2018pydriller} est une bibliothèque Python d'analyse de dépôts Git. Elle
+clone le dépôt sur le disque, parcourt les commits du plus ancien au plus récent et fournit pour
+chacun un objet Python : auteur, date, message, et pour chaque fichier modifié le diff calculé par
+Git. Elle appelle aussi lizard \citep{lizard} pour mesurer la complexité cyclomatique du fichier après
+le commit et la liste des fonctions modifiées. Chaque commit est écrit sur une ligne d'un fichier
+\textbf{JSON Lines} (un objet JSON par ligne), dont la forme est la suivante :
+
+\begin{extrait}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+{"hash": "16535a1...", "auteur": "Pritesh", "email": "...",
+ "date": "2022-09-01T18:00:36-04:00", "message": "Adding add function in Num class",
+ "fusion": false,
+ "fichiers": [{"chemin": "num/num.py", "type": "MODIFY", "ajouts": 25, "suppressions": 2,
+               "diff": "@@ -5,11 +5,34 @@ class Num: ...", "complexite": 11, "nloc": 27,
+               "methodes_modifiees": ["add"]}]}
+\end{Verbatim}
+\caption{Un commit réel du dépôt étudié, au format commun du pipeline (identifiant, adresse et diff abrégés).}
+\label{ext:commit}
+\end{extrait}
+
+\subsection{Avec l'API REST de GitHub (application)}
+\label{sec:extraction-api}
+
+L'application n'utilise pas PyDriller : cloner chaque dépôt analysé demanderait de la place disque et
+du temps, et un dépôt privé exigerait de transmettre le jeton à Git. Elle lit les commits par
+l'\textbf{API REST de GitHub}, une interface qui répond à des requêtes HTTP par des données JSON.
+L'extraction se fait en deux temps :
+\begin{enumerate}
+  \item la requête \code{GET /repos/\{propriétaire\}/\{dépôt\}/commits} renvoie la liste des
+        commits, 100 par page, sans leurs diffs ;
+  \item pour chaque commit, la requête \code{GET /repos/.../commits/\{hash\}} renvoie son détail,
+        dont le diff de chaque fichier (champ \code{patch}).
+\end{enumerate}
+Analyser 180 commits demande donc environ 182 requêtes. Sans authentification, GitHub en autorise 60
+par heure ; avec le jeton de l'utilisateur connecté, 5\,000 par heure. Les données reçues sont
+converties dans exactement le même format que l'extrait~\ref{ext:commit} : le reste du pipeline est
+partagé. Deux différences subsistent : la complexité lizard n'est pas calculée (il faudrait une
+requête de plus par fichier), et le compte GitHub de l'auteur (\code{login}) est disponible, ce qui
+permet de fusionner automatiquement ses identités.
+
+\subsection{La connexion avec GitHub (OAuth)}
+
+Pour obtenir le jeton de l'utilisateur sans jamais connaître son mot de passe, l'application utilise
+\textbf{OAuth 2.0} \citep{hardt2012oauth}, le protocole d'autorisation déléguée de GitHub
+(figure~\ref{fig:oauth}). L'application est enregistrée auprès de GitHub, qui lui attribue un
+identifiant et un secret. Un paramètre aléatoire, \code{state}, est créé à chaque connexion et
+vérifié au retour : il empêche un site tiers de provoquer une fausse connexion. Les autorisations
+demandées (\emph{scopes}) sont \code{read:user} et \code{repo}, nécessaire pour lire les dépôts
+privés.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  acteur/.style={draw=bleufonce, fill=fond, rounded corners=2pt, minimum width=2.6cm, minimum height=0.6cm, font=\small\bfseries},
+  msg/.style={-{Stealth[length=1.8mm]}, gris, line width=0.6pt},
+  lab/.style={fill=white, inner sep=1pt, align=center}]
+\node[acteur] (u) at (0,0) {Navigateur};
+\node[acteur] (a) at (5,0) {Application};
+\node[acteur] (g) at (10,0) {GitHub};
+\foreach \n in {u,a,g} \draw[gris!60, dashed] (\n.south) -- ++(0,-5.6);
+\draw[msg] (0,-0.8) -- node[lab]{1. clic « Se connecter avec GitHub »} (5,-0.8);
+\draw[msg] (5,-1.5) -- node[lab]{2. redirection : identifiant, scopes, state} (0,-1.5);
+\draw[msg] (0,-2.2) -- node[lab, pos=0.5]{3. l'utilisateur se connecte et autorise l'application} (10,-2.2);
+\draw[msg] (10,-2.9) -- node[lab, pos=0.5]{4. retour vers /auth/callback avec un code et le state} (0,-2.9);
+\draw[msg] (0,-3.6) -- node[lab]{5. code, state} (5,-3.6);
+\draw[msg] (5,-4.3) -- node[lab]{6. code + secret} (10,-4.3);
+\draw[msg] (10,-5.0) -- node[lab]{7. jeton d'accès} (5,-5.0);
+\end{tikzpicture}
+\caption{Connexion par OAuth : le mot de passe n'est saisi que sur GitHub ; l'application ne reçoit
+qu'un jeton d'accès.}
+\label{fig:oauth}
+\end{figure}
+
+\section{Traitement des données}
+
+Le \textbf{nettoyage} applique les règles de la section~\ref{sec:preparation}. Les motifs d'exclusion
+sont des motifs « joker » (\code{*.html}, \code{html/*}) comparés au chemin de chaque fichier ; les
+diffs sont réduits à leurs lignes utiles, celles qui commencent par « + » ou « $-$ » et ne sont pas
+vides. Les \textbf{indicateurs} sont ensuite calculés sans LLM : nombre de commits, lignes ajoutées
+et supprimées, fichiers distincts, dates, type de chaque commit et répartition des lignes par
+catégorie de fichier.
+
+Le \textbf{découpage} estime la taille d'un texte en tokens par la formule
+$\lfloor \text{nombre de caractères} / 3 \rfloor + 1$. Ce n'est pas le vrai découpage en tokens du
+modèle, mais une estimation volontairement prudente : le code contient beaucoup de symboles, qui
+produisent plus de tokens que du texte ordinaire. Une marge supplémentaire est prise pour le
+vérificateur, dont la demande comprend aussi les affirmations.
+
+\section{Appels aux LLM}
+\label{sec:appels}
+
+Groq et OpenRouter acceptent le même format de requête que celui d'OpenAI. Tous les appels passent
+donc par la bibliothèque \code{openai} ; seuls l'adresse du service, la clé et le nom du modèle
+changent, et ils sont lus dans la configuration (extrait~\ref{ext:config}). LangChain, souvent utilisé
+pour ce type de projet, a été écarté : sans recherche documentaire ni agents, il aurait ajouté une
+couche de plus à apprendre sans rien apporter.
+
+\begin{extrait}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+services:
+  groq:       {url: https://api.groq.com/openai/v1, cle: GROQ_API_KEY}
+  openrouter: {url: https://openrouter.ai/api/v1,   cle: OPENROUTER_API_KEY}
+roles:
+  analyste:     {service: groq, modele: openai/gpt-oss-120b}
+  verificateur: {service: groq, modele: qwen/qwen3.8-27b}
+  examinateur:
+    service: openrouter
+    modele: google/gemma-4-31b-it:free
+    secours: [google/gemma-4-26b-a4b-it:free, nvidia/nemotron-3-ultra-550b-a55b:free]
+\end{Verbatim}
+\caption{Services et modèles dans \code{recherche/config.yaml} (le champ \code{cle} donne le nom de
+la variable du fichier \code{.env}, jamais sa valeur).}
+\label{ext:config}
+\end{extrait}
+
+Les offres gratuites refusent les demandes au-delà de leurs limites (code HTTP 429, « trop de
+requêtes »). Le module \code{llm.py} gère ces refus en trois mécanismes :
+\begin{itemize}
+  \item \textbf{l'attente} : le service indique souvent combien de secondes attendre (en-tête
+        \code{retry-after}) ; le code attend ce délai plus deux secondes, ou à défaut
+        $20 \times (\text{essai}+1)$ secondes ;
+  \item \textbf{le modèle de secours} : après trois refus, ou si l'attente annoncée dépasse
+        60 secondes (limite journalière atteinte), le code passe au modèle suivant de la liste
+        \code{secours}. Les quotas gratuits étant comptés par modèle, le secours dispose de son
+        propre quota. Le modèle saturé n'est plus essayé jusqu'à la fin de l'exécution ;
+  \item \textbf{la réponse illisible} : si la réponse n'est pas un JSON valide, elle est enregistrée
+        dans un fichier de diagnostic et la demande est refaite.
+\end{itemize}
+Chaque appel est journalisé (rôle, service, modèle, tokens, durée) ; ce journal fournit les chiffres
+de coût du chapitre~\ref{chap:evaluation}. Les consignes complètes envoyées aux trois rôles sont
+reproduites en annexe~\ref{ann:prompts}. La langue du rapport est un paramètre de ces consignes : un
+même texte sert pour le français, l'anglais, l'arabe et l'espagnol.
+
+\section{Réalisation de l'application}
+\label{sec:realisation-app}
+
+Le tableau~\ref{tab:routes} liste les routes de l'application, c'est-à-dire les adresses auxquelles
+elle répond. FastAPI génère automatiquement leur documentation interactive au format OpenAPI,
+consultable à l'adresse \code{/docs} (figure~\ref{fig:swagger}, chapitre~\ref{chap:demonstration}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Routes de l'application et fonctionnalités couvertes.}
+\label{tab:routes}
+\begin{tabularx}{\textwidth}{@{}p{1.1cm}p{5.6cm}Lp{1.2cm}@{}}
+\toprule
+\textbf{Verbe} & \textbf{Route} & \textbf{Rôle} & \textbf{F} \\
+\midrule
+GET & \code{/auth/login}, \code{/auth/callback}, \code{/auth/logout} & Connexion OAuth et déconnexion & F1 \\
+GET & \code{/depots} & Dépôts de l'utilisateur connecté & F2 \\
+POST & \code{/analyses} & Lance une analyse en tâche de fond & F3 \\
+GET & \code{/analyses/\{id\}} & Progression, puis rapport & F4--F7 \\
+GET & \code{/analyses/\{id\}/progression} & Fragment de page relu toutes les 2\,s & F4 \\
+POST & \code{/analyses/\{id\}/supprimer} & Supprime une analyse (pas le registre) & -- \\
+POST & \code{/resumes/\{id\}/validation} & Valide, corrige ou rejette un résumé & F8 \\
+GET & \code{/registre}, \code{/registre.csv} & Registre d'erreurs et export CSV & F9 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Quand l'utilisateur lance une analyse, la route \code{POST /analyses} crée une ligne dans la table
+\code{analyse} et confie le travail à une tâche de fond (\code{BackgroundTasks} de FastAPI). Cette
+tâche exécute le pipeline et met à jour, après chaque requête GitHub et après chaque appel au LLM, le
+pourcentage d'avancement, l'étape en cours et la durée restante estimée. La page de suivi, elle, ne
+fait que relire ces trois valeurs. Les graphiques du rapport sont dessinés dans le navigateur par
+Chart.js, et la mise en page utilise Bootstrap.
+
+Deux protections complètent ce fonctionnement. Au démarrage, toute analyse restée « en cours » est
+marquée « interrompue » : elle a été coupée par un arrêt du serveur. Et une analyse ne peut être
+supprimée ni pendant son exécution ni par un autre utilisateur que celui qui l'a lancée.
+
+\section{Problèmes rencontrés et corrections}
+\label{sec:iterations}
+
+Conformément à la démarche itérative de la DSRM, plusieurs problèmes révélés par les essais ont
+conduit à revenir sur la conception (tableau~\ref{tab:problemes}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Problèmes rencontrés et corrections apportées.}
+\label{tab:problemes}
+\begin{tabularx}{\textwidth}{@{}p{3.5cm}LL@{}}
+\toprule
+\textbf{Problème} & \textbf{Cause} & \textbf{Correction} \\
+\midrule
+Travail réel retiré au nettoyage & Le dossier \code{docs/out}, exclu comme documentation générée, contenait des évaluations écrites à la main par les étudiants & Exclusion retirée ; toute l'évaluation refaite (version 2, présentée au chapitre~\ref{chap:evaluation}) \\
+Demandes refusées comme trop grosses (erreur 413) & Groq compte la place réservée à la réponse dans la taille de la demande & Réponse du vérificateur limitée à 1\,200 tokens ; en cas de refus, la demande est réduite ou coupée en deux \\
+Limite journalière atteinte & 100 requêtes ou 200\,000 tokens par jour et par modèle & Passage automatique au modèle de secours \\
+Réponses de l'examinateur tronquées & Nemotron « réfléchit » longuement avant de répondre et épuisait sa limite de tokens & Limite de réponse portée à 16\,000 tokens, dont 6\,000 de réflexion au plus \\
+Barre de progression bloquée & L'avancement n'était mis à jour qu'entre les contributeurs & Mise à jour après chaque appel au LLM \\
+Analyse « en cours » à vie & Serveur arrêté pendant une analyse & Analyse marquée « interrompue » au redémarrage \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproduire les résultats}
+
+Le projet s'installe avec Python seul. Après avoir créé un environnement virtuel, installé les
+bibliothèques (\code{pip install -r requirements.txt}) et rempli le fichier \code{.env}, la recherche
+se rejoue depuis le dossier \code{recherche} et l'application se lance depuis le dossier
+\code{application} :
+\begin{Verbatim}[fontsize=\small,frame=single]
+python etape1_preparation.py      (extraction, nettoyage, indicateurs)
+python etape2_llm.py              (trois méthodes, vérification, confiance)
+python etape3_evaluation.py       (examinateur)
+python etape4_resultats.py        (tableaux, figures, tests)
+uvicorn app.main:app --reload     (application sur http://localhost:8000)
+\end{Verbatim}
+Les réponses des LLM ne sont pas strictement déterministes : une nouvelle exécution donne des
+résumés proches mais pas identiques. Les résumés et notes utilisés dans ce rapport sont conservés
+dans le dossier \code{recherche/resultats}.

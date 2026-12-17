@@ -1,0 +1,146 @@
+\chapter{Problématique et état de l'art}
+\label{chap:problematique}
+
+Ce chapitre précise le problème à résoudre, présente les approches existantes et leurs limites, puis
+situe Git-Summary AI par rapport à elles.
+
+\section{Le besoin : savoir qui a fait quoi}
+\label{sec:besoin}
+
+Savoir sur quoi travaillent les autres membres d'une équipe est un besoin d'information fréquent
+dans le développement logiciel. \citet{ko2007information} l'observent chez des développeurs
+professionnels, qui cherchent régulièrement à savoir ce que leurs collègues ont modifié et pourquoi.
+\citet{codoban2015software} montrent que les développeurs examinent l'historique d'un logiciel pour
+de nombreuses raisons, mais que les outils disponibles se prêtent mal à une vue d'ensemble : ils
+montrent des commits un par un, pas le travail d'une personne sur une période.
+
+Dans un projet de groupe d'étudiants, ce besoin prend une forme particulière. Le lecteur est
+l'enseignant ; il ne connaît pas le code ; il veut une réponse par étudiant, et non par commit ; et
+sa décision, une note, a des conséquences pour l'étudiant. Le résumé doit donc être lisible par un
+non-spécialiste du projet, vérifiable, et prudent : une affirmation fausse sur le travail d'un
+étudiant est plus grave qu'un résumé incomplet.
+
+\section{L'historique Git comme source de données}
+\label{sec:git}
+
+Un \textbf{dépôt Git} est un dossier de projet dont Git enregistre toutes les versions. Chaque
+\textbf{commit} contient un identifiant unique (le \emph{hash}, une suite de 40 caractères dont on
+affiche en général les 7 premiers), le nom et l'adresse électronique de l'auteur, une date, un
+message libre et le \textbf{diff} de chaque fichier modifié. Un \textbf{commit de fusion}
+(\emph{merge}) réunit deux branches de travail ; il répète des changements déjà présents dans
+d'autres commits. GitHub est un service qui héberge des dépôts Git et les rend accessibles par une
+interface web et par une API (section~\ref{sec:extraction-api}).
+
+Exploiter ces données demande des précautions. \citet{kalliamvakou2014promises} décrivent les
+pièges de l'analyse de dépôts GitHub : les données ne reflètent pas toujours l'activité réelle d'un
+projet, et des conclusions hâtives sont faciles. Trois pièges concernent directement ce projet :
+\begin{itemize}
+  \item \textbf{les identités multiples} : une même personne peut apparaître sous plusieurs noms
+        Git selon l'ordinateur utilisé (dans le dépôt étudié, « Rohit Nair », « Rohit » et
+        « rohit97n » sont le même étudiant) ;
+  \item \textbf{les commits de fusion}, qui compteraient deux fois le même travail ;
+  \item \textbf{les fichiers qui ne sont pas un travail humain} : bibliothèques recopiées, fichiers
+        générés, données. Dans le dépôt étudié, un seul fichier recopié (\code{get-pip.py}) compte
+        32\,000 lignes, plus que tout le code écrit par les étudiants.
+\end{itemize}
+Un simple comptage de lignes, sans ces corrections, désignerait comme principal contributeur
+l'étudiant qui a recopié ce fichier.
+
+\section{Approches existantes}
+\label{sec:approches}
+
+Trois familles d'approches peuvent décrire le travail d'un contributeur.
+
+\subsection{Les statistiques de dépôt}
+
+Des outils comme gitinspector \citep{gitinspector} produisent, pour chaque auteur, le nombre de
+commits, de lignes ajoutées et supprimées et de fichiers touchés. Ces chiffres sont exacts et
+rapides à obtenir, mais ils mesurent un volume, pas un travail : ils ne disent ni ce que fait le
+code, ni s'il est bien écrit, ni s'il était difficile à écrire. Des mesures de code plus fines
+existent, comme la \textbf{complexité cyclomatique} de \citet{mccabe1976complexity}, qui compte le
+nombre de chemins indépendants dans une fonction (1 plus le nombre de décisions : \code{if},
+\code{for}, \code{while}, etc.). Elle mesure la complexité de la structure d'un code, mais pas la
+difficulté intellectuelle du changement qui l'a produit.
+
+\subsection{La génération de messages de commit}
+
+Un domaine de recherche actif cherche à générer automatiquement le message d'un commit à partir de
+son diff ; CommitBench \citep{schall2024commitbench} en est un jeu de données de référence. Ces
+travaux montrent que des modèles savent décrire un diff isolé. Mais un message de commit décrit un
+changement, pas une personne : il ne dit rien de l'ensemble du travail d'un contributeur ni de sa
+qualité.
+
+\subsection{Le résumé de contributions par LLM}
+
+Le travail le plus proche de ce projet est celui de \citet{demiranda2024llm} et
+\citet{corsiferrao2025}, qui extraient les contributions individuelles d'un dépôt d'étudiants avec
+PyDriller et les font résumer par un LLM. Leur outil a été évalué par les retours d'étudiants et
+d'enseignants, qui le jugent utile. Ces travaux montrent que l'idée est réalisable et appréciée,
+mais leur évaluation reste qualitative : elle ne compare pas le LLM à des méthodes plus simples et
+ne mesure pas la fiabilité des affirmations produites.
+
+\section{Les limites des LLM pour cette tâche}
+\label{sec:limites-llm}
+
+Trois limites des LLM orientent la conception :
+\begin{itemize}
+  \item \textbf{Les hallucinations.} Un LLM peut produire un texte fluide et plausible mais faux,
+        par exemple attribuer à un étudiant un travail qu'il n'a pas fait
+        \citep{huang2025hallucination}. Pour un résumé qui sert à évaluer une personne, c'est le
+        risque principal.
+  \item \textbf{La taille du contexte.} Un LLM ne lit qu'une quantité limitée de texte à la fois,
+        mesurée en \emph{tokens} (morceaux de mots, environ trois à quatre caractères en moyenne).
+        Même quand la limite technique est grande, \citet{liu2024lost} montrent que les modèles
+        exploitent moins bien les informations placées au milieu d'un long texte que celles du début
+        et de la fin. Envoyer tout l'historique d'un coup n'est donc ni toujours possible, ni
+        souhaitable.
+  \item \textbf{Les limites de débit.} Les offres gratuites limitent le nombre de tokens et de
+        requêtes par minute et par jour. Pour un projet étudiant sans budget, ces limites, plus que
+        la taille du contexte, fixent la quantité de texte envoyée par appel.
+\end{itemize}
+
+\section{Évaluer un résumé sans résumé de référence}
+\label{sec:evaluer}
+
+La métrique classique d'évaluation des résumés automatiques est ROUGE \citep{lin2004rouge}, qui
+compte les mots communs entre un résumé produit et un résumé de référence écrit par un humain.
+L'énoncé proposait sa variante ROUGE-L. Elle a été écartée pour deux raisons. D'abord, aucune
+référence fiable n'existe : l'écrire demanderait de lire tout le code du dépôt, et deux lecteurs
+n'écriraient pas le même résumé. Ensuite, ROUGE compare des mots et non des faits : « l'étudiant n'a
+pas écrit les tests » partage presque tous ses mots avec « l'étudiant a écrit les tests », et obtient
+un score élevé alors que le sens est opposé.
+
+Une alternative récente est le \textbf{LLM-juge} (\emph{LLM-as-a-judge}) : un LLM puissant note les
+réponses d'autres systèmes selon une grille. \citet{zheng2023judging} montrent qu'un LLM-juge
+puissant atteint plus de 80\,\% d'accord avec des évaluateurs humains, autant que deux humains entre
+eux. Ils décrivent aussi ses biais : préférence pour la réponse placée en premier, pour les réponses
+longues, et pour les réponses produites par le même modèle que lui. Un LLM-juge est donc utilisable
+à condition de neutraliser ces biais (section~\ref{sec:conception-evaluation}).
+
+\section{Positionnement}
+\label{sec:positionnement}
+
+Le tableau~\ref{tab:positionnement} résume ce qu'apporte chaque famille d'approches et ce que
+Git-Summary AI y ajoute.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Positionnement de Git-Summary AI par rapport aux approches existantes.}
+\label{tab:positionnement}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}LL@{}}
+\toprule
+\textbf{Approche} & \textbf{Ce qu'elle apporte} & \textbf{Ce qui lui manque} \\
+\midrule
+Statistiques de dépôt \citep{gitinspector} & Volumes exacts par auteur & Nature, qualité et complexité du travail \\
+Génération de messages \citep{schall2024commitbench} & Description d'un commit isolé & Vue d'ensemble par personne \\
+Résumé par LLM \citep{demiranda2024llm,corsiferrao2025} & Texte lisible sur le travail de chacun & Comparaison chiffrée, contrôle des affirmations \\
+\midrule
+\textbf{Git-Summary AI} & Résumé par LLM sur trois dimensions, comparé à deux méthodes sans LLM ; affirmations liées aux commits et vérifiées ; score de confiance ; validation humaine & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le projet ne propose donc pas un nouveau modèle : il combine des briques connues (extraction,
+LLM, LLM-juge) et ajoute ce qui manque pour qu'un enseignant puisse s'y fier, c'est-à-dire des
+preuves, un contrôle et une mesure.

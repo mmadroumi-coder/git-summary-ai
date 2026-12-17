@@ -1,0 +1,98 @@
+\chapter{Objectifs et exigences}
+\label{chap:objectifs}
+
+Ce chapitre traduit le problème en exigences précises et vérifiables. Chaque exigence reçoit un
+identifiant ; le chapitre~\ref{chap:evaluation} vérifie une à une si elles sont satisfaites.
+
+\section{Parties prenantes}
+
+Trois parties prenantes sont concernées par le système :
+\begin{itemize}
+  \item \textbf{l'enseignant}, utilisateur principal : il lance l'analyse d'un dépôt, lit les
+        rapports et valide ou corrige chaque résumé avant de s'en servir ;
+  \item \textbf{l'étudiant}, sujet du rapport : il n'utilise pas l'outil, mais il est directement
+        concerné par son exactitude ; une affirmation fausse peut lui nuire ;
+  \item \textbf{l'équipe de recherche}, ici le binôme : elle a besoin d'une évaluation chiffrée et
+        reproductible pour justifier le recours à un LLM.
+\end{itemize}
+
+\section{Objectifs}
+
+Trois objectifs découlent de la question de recherche et de l'énoncé :
+\begin{enumerate}[label=\textbf{O\arabic*}]
+  \item \textbf{Décrire} la contribution de chaque membre selon sa nature, sa qualité et sa
+        complexité, avec des affirmations vérifiables.
+  \item \textbf{Justifier} le recours à un LLM en le comparant à des méthodes sans LLM, sur des
+        données réelles et avec une évaluation chiffrée.
+  \item \textbf{Mettre à disposition} cette analyse dans une application où un humain garde la
+        décision finale.
+\end{enumerate}
+
+\section{Exigences}
+
+Les exigences sont classées selon trois priorités :
+\begin{itemize}
+  \item \textbf{Obligatoire} : sans elle, le système ne répond pas à l'énoncé ;
+  \item \textbf{Souhaitable} : elle améliore nettement le système, mais son absence ne l'empêche pas
+        de fonctionner ;
+  \item \textbf{Optionnelle} : prévue par l'énoncé comme extension, à réaliser si le temps le permet.
+\end{itemize}
+La colonne « Source » indique d'où vient l'exigence : une fonctionnalité de l'énoncé (F1 à F16) ou
+la démarche de recherche.
+
+\begin{longtable}{@{}p{0.9cm}p{8.6cm}p{2.2cm}p{2.3cm}@{}}
+\caption{Exigences du système.}\label{tab:exigences}\\
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Exigence} & \textbf{Priorité} & \textbf{Source} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Exigence} & \textbf{Priorité} & \textbf{Source} \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textit{Pipeline et recherche}} \\
+E1 & Résumer la contribution de chaque contributeur selon la nature, la qualité et la complexité de son travail. & Obligatoire & Énoncé \\
+E2 & Lier chaque affirmation d'un résumé aux commits qui la prouvent. & Obligatoire & Recherche \\
+E3 & Comparer le LLM à une baseline et à une méthode classique sans LLM, par une évaluation chiffrée. & Obligatoire & Énoncé \\
+E4 & Attacher à chaque résumé un score de confiance qui signale les résumés à vérifier en priorité. & Obligatoire & Énoncé \\
+E5 & Traiter des contributions de toute taille, dans les limites des offres gratuites. & Souhaitable & Recherche \\
+E6 & Regrouper les identités Git d'une même personne et écarter les commits et fichiers qui ne sont pas un travail humain. & Souhaitable & Recherche \\
+E7 & Mesurer le coût en appels, en tokens et en temps de chaque méthode. & Souhaitable & Recherche \\
+\multicolumn{4}{@{}l}{\textit{Application}} \\
+E8 & Se connecter avec un compte GitHub. & Obligatoire & F1 \\
+E9 & Choisir un de ses dépôts, privé compris, ou analyser un dépôt public par son adresse. & Obligatoire & F2 \\
+E10 & Choisir la langue du rapport. & Obligatoire & F3 \\
+E11 & Suivre la progression de l'analyse et sa durée restante estimée. & Obligatoire & F4 \\
+E12 & Afficher un rapport par contributeur, avec des indicateurs chiffrés et des graphiques. & Obligatoire & F5, F6 \\
+E13 & Afficher le score de confiance et les affirmations non confirmées. & Obligatoire & F7 \\
+E14 & Valider, corriger ou rejeter chaque résumé. & Obligatoire & F8 \\
+E15 & Enregistrer chaque décision dans un registre d'erreurs exportable. & Obligatoire & F9 \\
+E16 & Réutiliser les corrections humaines pour améliorer les analyses suivantes (boucle de rétroaction), et les extensions F11 à F16. & Optionnelle & F10 à F16 \\
+\bottomrule
+\end{longtable}
+
+\section{Contraintes}
+
+Quatre contraintes encadrent les choix de conception :
+\begin{enumerate}[label=\textbf{C\arabic*}]
+  \item \textbf{Coût nul.} Seules les offres gratuites des fournisseurs de LLM sont utilisées.
+        Leurs limites de débit (tokens par minute, requêtes par jour) s'imposent au pipeline.
+  \item \textbf{Environnement local.} Le système fonctionne sur un ordinateur personnel sous
+        Windows, sans serveur ni service payant ; il doit s'installer avec Python seul.
+  \item \textbf{Délai.} Le projet se déroule sur un semestre, en parallèle d'autres modules ; le
+        périmètre a été réduit en conséquence.
+  \item \textbf{Secret des clés.} Les clés d'accès aux services (GitHub, Groq, OpenRouter) ne
+        doivent jamais apparaître dans le code ni dans le dépôt publié.
+\end{enumerate}
+
+\section{Hypothèses de recherche}
+
+Pour l'objectif O2, la question de recherche est décomposée en quatre hypothèses, vérifiées au
+chapitre~\ref{chap:evaluation} :
+\begin{enumerate}[label=\textbf{H\arabic*}]
+  \item Les résumés du LLM obtiennent une meilleure note que ceux de la baseline et de la méthode
+        classique.
+  \item Le LLM est le seul à évaluer correctement la qualité et la complexité du travail.
+  \item Le coût du LLM est acceptable : nul en argent, de l'ordre de la minute par étudiant.
+  \item Le score de confiance est plus bas pour les résumés que l'examinateur juge moins exacts.
+\end{enumerate}

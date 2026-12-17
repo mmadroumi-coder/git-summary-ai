@@ -1,0 +1,91 @@
+% =====================================================================
+%  Git-Summary AI — Rapport du projet d'initiation 4A (ENSAM Meknès)
+%  Compilation : pdfLaTeX, puis BibTeX, puis deux fois pdfLaTeX
+%  (Prism et Overleaf le font automatiquement).
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Langue, police, mise en page ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.12}
+\usepackage{parskip}
+
+% ---------- Tableaux, figures, couleurs ----------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{amsmath}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+
+% ---------- Références et liens ----------
+\usepackage[numbers,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- En-têtes et pieds de page ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Git-Summary AI}
+\fancyhead[R]{\small Projet d'initiation 4A -- ENSAM Meknès}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Couleurs et petites commandes ----------
+\definecolor{bleu}{HTML}{257DE0}
+\definecolor{orange}{HTML}{F47230}
+\definecolor{vert}{HTML}{00B894}
+\definecolor{gris}{HTML}{6B6B6B}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ---------- Informations de la page de garde (à compléter) ----------
+\newcommand{\etudiantA}{MADROUMI Mohammed}
+\newcommand{\etudiantB}{KHADIRI Yasser}
+\newcommand{\anneeUniv}{2026--2027}
+
+% Phrase de résultats du résumé (complétée après la relance complète)
+\newcommand{\resultatsResume}{Le LLM obtient une note moyenne de 4,8 sur 5, contre 2,8 pour la
+méthode classique et 1,9 pour la baseline, et il est le seul à évaluer la qualité et la complexité
+du travail ; il demande une vingtaine de secondes de calcul par étudiant, pour un coût nul. Avec
+cinq contributeurs, le test de Wilcoxon ne peut pas conclure, et le score de confiance repère les
+affirmations fausses une à une plus qu'il ne classe les résumés.}
+
+
+\begin{document}
+
+\input{chapitres/00_page_de_garde}
+
+\input{chapitres/00_resume}
+
+\tableofcontents
+\newpage
+
+\input{chapitres/01_introduction}
+\input{chapitres/02_etat_de_l_art}
+\input{chapitres/03_demarche}
+\input{chapitres/04_resultats}
+\input{chapitres/05_application}
+\input{chapitres/06_limites}
+\input{chapitres/07_perspectives_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{chapitres/08_annexes}
+
+\end{document}

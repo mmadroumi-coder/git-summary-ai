@@ -1,11 +1,14 @@
-\section{Résultats}
-\label{sec:resultats}
+\chapter{Évaluation}
+\label{chap:evaluation}
 
-Le LLM obtient une note moyenne de \textbf{4,8 sur 5}, contre 2,84 pour la méthode classique et
-1,88 pour la baseline. Il est en tête sur quatre critères sur cinq, et à égalité avec la baseline
-sur l'exactitude.
+Ce chapitre présente les résultats de la recherche sur le dépôt étudié (130 commits utiles, cinq
+contributeurs), puis confronte le système aux hypothèses H1 à H4 et aux exigences du
+chapitre~\ref{chap:objectifs}. En résumé, le LLM obtient une note moyenne de \textbf{4,8 sur 5},
+contre 2,84 pour la méthode classique et 1,88 pour la baseline. Il est en tête sur quatre critères
+sur cinq, et à égalité avec la baseline sur l'exactitude.
 
-\subsection{Comparaison des trois méthodes}
+\section{Comparaison des trois méthodes}
+\label{sec:comparaison}
 
 \begin{figure}[H]
 \centering
@@ -70,11 +73,14 @@ contributeurs, la plus petite valeur possible) et $p = 0{,}125$ contre la métho
 seuil de 5\,\% : cinq contributeurs ne suffisent pas. La différence est nette et constante, mais elle
 reste à confirmer sur plus de contributeurs.
 
-Enfin, inclure les évaluations des autres équipes (dossier \code{docs/out}) fait passer la moyenne
-du LLM de 4,56 à 4,80, et sa complétude de 4,2 à 4,8 : les résumés de la première version
-oubliaient un vrai travail que les règles de nettoyage avaient retiré.
+Enfin, la comparaison avec la première version de l'évaluation, qui excluait à tort le dossier
+\code{docs/out} (section~\ref{sec:iterations}), est instructive. Rendre ce travail au pipeline fait
+passer la moyenne du LLM de 4,56 à 4,80, et sa complétude de 4,2 à 4,8 : les résumés de la première
+version oubliaient un vrai travail que les règles de nettoyage avaient retiré. La qualité des
+résumés dépend donc autant de la préparation des données que du modèle.
 
-\subsection{Score de confiance et notes de l'examinateur}
+\section{Score de confiance et notes de l'examinateur}
+\label{sec:eval-confiance}
 
 Le vérificateur a confirmé \textbf{49 des 55 affirmations} du LLM (89\,\%). Les scores de confiance
 vont de 0,85 à 1,0 (tableau~\ref{tab:confiance}).
@@ -111,12 +117,8 @@ Le contrôle est donc plus utile \emph{affirmation par affirmation} que sous for
 c'est pourquoi l'application affiche en rouge chaque affirmation non confirmée, avec la raison du
 rejet, et laisse la décision finale à l'enseignant.
 
-\subsection{Vérification manuelle}
-\label{sec:verif-manuelle}
-
-\resultatsVerification
-
-\subsection{Coût et durée}
+\section{Coût et durée}
+\label{sec:cout}
 
 \begin{table}[H]
 \centering\small
@@ -139,3 +141,69 @@ comparaison, un humain devrait lire 130 commits et leurs diffs. La durée réell
 car les offres gratuites imposent des pauses (limites de débit) : de quelques minutes à plusieurs
 heures quand la limite journalière est atteinte. L'examinateur, qui ne sert qu'à la recherche, est
 de loin le plus lent : son modèle « réfléchit » longuement avant de noter.
+
+
+\section{Vérification des hypothèses}
+\label{sec:hypotheses}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Bilan des hypothèses de recherche.}
+\label{tab:hypotheses}
+\begin{tabularx}{\textwidth}{@{}p{0.8cm}p{4.2cm}p{2.3cm}L@{}}
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Hypothèse} & \textbf{Verdict} & \textbf{Élément de preuve} \\
+\midrule
+H1 & Le LLM fait mieux que les deux autres méthodes & Confirmée, non significative & 4,80 contre 2,84 et 1,88 ; meilleur ou égal pour les cinq contributeurs ; $p = 0{,}0625$ et $0{,}125$ \\
+H2 & Seul le LLM évalue qualité et complexité & Confirmée & 5,0 et 5,0 contre 3,4 au mieux pour les méthodes sans LLM \\
+H3 & Coût acceptable & Confirmée & Coût nul ; une vingtaine de secondes de calcul par étudiant \\
+H4 & Score de confiance plus bas pour les résumés moins exacts & Non confirmée & Spearman $-0{,}11$ ; l'erreur de Rohit Nair est pourtant repérée par le vérificateur \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les trois premières hypothèses sont confirmées sur ce dépôt, la première sans preuve statistique.
+La quatrième ne l'est pas sous sa forme globale : le contrôle des affirmations est utile, mais le
+score qui le résume classe mal les résumés. Ce résultat a orienté l'application : elle met en avant
+chaque affirmation non confirmée plutôt que le seul score.
+
+\section{Vérification des exigences}
+\label{sec:verif-exigences}
+
+Le tableau~\ref{tab:verif-exigences} reprend chaque exigence du chapitre~\ref{chap:objectifs} et
+indique si elle est satisfaite, avec l'élément qui le montre.
+
+\begin{longtable}{@{}p{0.9cm}p{4.1cm}p{2.4cm}p{6.6cm}@{}}
+\caption{Vérification des exigences.}\label{tab:verif-exigences}\\
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Exigence (résumée)} & \textbf{Statut} & \textbf{Élément de preuve ou remarque} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Exigence (résumée)} & \textbf{Statut} & \textbf{Élément de preuve ou remarque} \\
+\midrule
+\endhead
+E1 & Résumé selon nature, qualité, complexité & \ok & Trois dimensions dans chaque résumé ; notes 4,8, 5,0 et 5,0 (tableau~\ref{tab:notes}) \\
+E2 & Affirmations liées aux commits & \ok & Chaque affirmation cite ses commits ; liens vers GitHub (figure~\ref{fig:cap-carte}) \\
+E3 & Comparaison chiffrée avec deux méthodes sans LLM & \ok & Section~\ref{sec:comparaison} ; la différence n'est pas statistiquement établie avec cinq contributeurs \\
+E4 & Score de confiance & \ok & Calculé pour chaque résumé ; il signale les affirmations douteuses mais classe mal les résumés (H4) \\
+E5 & Contributions de toute taille & \ok & Découpage adaptatif : lots, synthèse, synthèse hiérarchique ; taux de lecture de 100\,\% sur le dépôt étudié \\
+E6 & Identités et fichiers non humains & \ok & Trois identités de Rohit Nair regroupées ; 50 commits et un fichier de 32\,000 lignes écartés \\
+E7 & Mesure du coût & \ok & Tableau~\ref{tab:cout}, issu du journal des appels \\
+E8 & Connexion GitHub & \ok & OAuth avec contrôle du paramètre \code{state} (figures~\ref{fig:oauth} et~\ref{fig:cap-connexion}) \\
+E9 & Choix du dépôt ou URL publique & \ok & Dépôts privés compris ; dépôt public sans connexion \\
+E10 & Langue du rapport & \ok & Français, anglais, arabe, espagnol \\
+E11 & Progression et durée restante & \ok & Mise à jour après chaque appel (figure~\ref{fig:cap-progression}) \\
+E12 & Rapport, indicateurs et graphiques & \ok & Trois graphiques et indicateurs par contributeur ; la complexité lizard n'est pas calculée dans l'application \\
+E13 & Score et affirmations non confirmées affichés & \ok & Badge de confiance, seuil 0,8, affirmations en rouge avec la raison \\
+E14 & Valider, corriger ou rejeter & \ok & Formulaire sous chaque carte (figure~\ref{fig:cap-carte}) \\
+E15 & Registre d'erreurs exportable & \ok & Page et export CSV (figure~\ref{fig:cap-registre}) \\
+E16 & Boucle de rétroaction et extensions F11 à F16 & \non & Hors du périmètre réduit ; le registre fournit déjà les données nécessaires (section~\ref{sec:perspectives}) \\
+\bottomrule
+\end{longtable}
+
+Toutes les exigences obligatoires et souhaitables sont satisfaites ; seule l'exigence optionnelle E16
+ne l'est pas. Deux réserves accompagnent ce bilan : la comparaison (E3) n'est pas statistiquement
+concluante, et le score de confiance (E4) remplit son rôle de signal affirmation par affirmation
+mieux que son rôle de classement.

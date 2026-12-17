@@ -1,0 +1,98 @@
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+\section{Synthèse}
+
+Ce projet a conçu, réalisé et évalué Git-Summary AI, un système qui résume la contribution de chaque
+membre d'un projet de groupe à partir de l'historique Git. Il répond à la question de recherche
+posée en introduction : sur un projet réel de cinq étudiants, \textbf{un LLM décrit la contribution
+de chacun nettement mieux que des méthodes simples}, pour un coût nul, et ses erreurs peuvent être
+repérées une à une. Les quatre conditions fixées au départ donnent le bilan suivant :
+\begin{enumerate}
+  \item \textbf{Il fait mieux} : 4,8 sur 5 contre 2,8 pour la méthode classique et 1,9 pour la
+        baseline, et au moins aussi bien pour chacun des cinq contributeurs. La différence n'est pas
+        statistiquement prouvée : il faudrait 15 à 20 contributeurs.
+  \item \textbf{Il traite ce que les autres ne savent pas traiter} : qualité et complexité notées
+        5 sur 5, contre 3,4 au mieux pour les méthodes sans LLM.
+  \item \textbf{Son coût est acceptable} : une vingtaine de secondes de calcul par étudiant avec des
+        modèles gratuits ; seules les limites de débit allongent la durée réelle.
+  \item \textbf{Ses erreurs sont en partie maîtrisées} : le vérificateur confirme 89\,\% des
+        affirmations et a repéré l'erreur relevée par l'examinateur, mais le score global ne classe pas
+        bien les résumés. La validation humaine reste donc indispensable ; l'application la rend
+        simple, avec les affirmations douteuses en rouge et un registre d'erreurs.
+\end{enumerate}
+
+Le travail livre un pipeline réutilisable, une évaluation reproductible et une application qui
+satisfait toutes les exigences obligatoires. Il montre aussi deux enseignements plus généraux. D'une
+part, la préparation des données pèse autant que le modèle : une seule règle de nettoyage erronée
+faisait perdre 0,6 point de complétude. D'autre part, lier chaque affirmation à ses preuves est ce
+qui rend un résumé de LLM exploitable : c'est ce lien qui permet le contrôle automatique, puis le
+contrôle humain.
+
+\section{Limites}
+\label{sec:limites}
+
+La limite principale est la taille de l'échantillon : cinq contributeurs d'un seul dépôt suffisent à
+montrer une tendance, pas à la prouver statistiquement ni à la généraliser à d'autres équipes ou
+d'autres langages. Le tableau~\ref{tab:limites} détaille les autres limites, qui sont autant de
+menaces à la validité des résultats.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Limites du travail et pistes pour les réduire.}
+\label{tab:limites}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}LL@{}}
+\toprule
+\textbf{Limite} & \textbf{Conséquence} & \textbf{Ce qui la réduirait} \\
+\midrule
+Un seul dépôt, cinq contributeurs & Le test de Wilcoxon ne peut pas conclure ; rien ne garantit que le résultat vaut pour d'autres équipes ou langages ; l'hypothèse sur les messages de commit pauvres n'est pas testable & Trois dépôts variés, 15 à 20 contributeurs \\
+Biais du LLM-juge & Un juge peut préférer les réponses longues ; la forme des résumés trahit en partie la méthode (seul le LLM cite des commits) & Vérification manuelle d'un échantillon ; un second examinateur \\
+Pas de vérification humaine & Les jugements du vérificateur et de l'examinateur n'ont pas été contrôlés par un humain : on ne sait pas, par exemple, si le vérificateur a eu raison de rejeter trois affirmations d'Aditya que l'examinateur acceptait & Vérifier à la main un échantillon d'affirmations et mesurer l'accord avec le vérificateur \\
+Un seul modèle d'examinateur & Les notes dépendent de ses préférences & Deux examinateurs de familles différentes \\
+Offres gratuites & Budget par appel fixé par la limite de débit ; les modèles Gemma prévus pour l'examinateur étaient saturés, Nemotron les a remplacés & Offre payante, ou modèle hébergé localement \\
+Confidentialité & Le code envoyé à un modèle gratuit peut être conservé par le fournisseur : sans conséquence pour un dépôt public, à signaler pour des dépôts d'étudiants & Modèle local ou contrat de non-conservation \\
+Règles de nettoyage & Elles dépendent du dépôt : le dossier \code{docs/out}, d'abord exclu comme documentation générée, contenait des évaluations écrites à la main ; l'erreur a été corrigée avant les résultats présentés & Liste des fichiers exclus affichée dans chaque rapport \\
+Score de confiance & Le vérificateur est lui-même un LLM : il peut se tromper dans les deux sens & Poids de la formule ajustés à partir du registre d'erreurs \\
+Application & Complexité lizard non calculée (une requête de plus par fichier) ; 300 commits au plus ; usage local, sans gestion des droits entre utilisateurs & Clonage avec PyDriller ; déploiement avec comptes séparés \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Perspectives}
+\label{sec:perspectives}
+
+Les éléments retirés du périmètre le 13 décembre sont les premières suites du projet
+(tableau~\ref{tab:perspectives}). Deux d'entre elles sont prioritaires : l'élargissement à trois
+dépôts, pour rendre la comparaison statistiquement concluante, et la boucle de rétroaction, pour que
+les corrections des enseignants, déjà enregistrées dans le registre, améliorent les analyses
+suivantes.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Perspectives.}
+\label{tab:perspectives}
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}LL@{}}
+\toprule
+\textbf{Élément} & \textbf{Contenu} & \textbf{Intérêt} \\
+\midrule
+Trois dépôts & 15 à 20 contributeurs, langages et qualités de messages variés & Wilcoxon devient concluant ; l'effet des messages pauvres devient mesurable \\
+Expériences d'ablation & Contexte des diffs (seuls, fonctions complètes, fichiers complets), regroupement des lots, indicateurs dans le prompt, révision, autre modèle & Trouver la meilleure configuration, un élément à la fois \\
+F10, boucle de rétroaction & Résumés corrigés du registre ajoutés comme exemples dans le prompt (few-shot) & Les corrections humaines améliorent les analyses suivantes \\
+F11, historique & Page des analyses passées (déjà amorcée) & Suivre un dépôt dans le temps \\
+F13, résultats de la recherche & Graphiques de comparaison des méthodes dans l'application & Montrer pourquoi le LLM est utilisé \\
+F14, export & Rapport en PDF ou en Markdown & Remettre le rapport aux étudiants \\
+F16, plus de contexte & Nouvelle analyse d'un résumé à faible confiance avec les fichiers complets & Corriger les résumés douteux sans intervention manuelle \\
+PostgreSQL & Remplacer SQLite & Plusieurs utilisateurs en même temps, déploiement sur un serveur \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Mot de la fin}
+
+L'évaluation du travail individuel dans les projets de groupe restera un jugement humain. Ce projet
+montre qu'un LLM peut en préparer la matière : lire ce que personne n'a le temps de lire, dire ce
+qu'il a compris, et montrer ses preuves. Le rôle de l'outil n'est pas de noter les étudiants, mais de
+permettre à l'enseignant de le faire en connaissance de cause.

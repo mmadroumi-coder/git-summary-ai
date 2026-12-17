@@ -3,7 +3,7 @@
 %  Compilation : pdfLaTeX, puis BibTeX, puis deux fois pdfLaTeX
 %  (Prism et Overleaf le font automatiquement).
 % =====================================================================
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt,a4paper,openany]{report}
 
 % ---------- Langue, police, mise en page ----------
 \usepackage[utf8]{inputenc}
@@ -13,81 +13,100 @@
 \usepackage{microtype}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{setspace}
-\setstretch{1.12}
-\usepackage{parskip}
+\setstretch{1.15}
+\setlength{\parskip}{4pt}
+
+% ---------- Titres de chapitres ----------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{bleufonce}}
+  {\large\MakeUppercase{\chaptertitlename}~\thechapter}
+  {4pt}{\huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
 
 % ---------- Tableaux, figures, couleurs ----------
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
+\usepackage{longtable}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage[font=small,labelfont=bf]{caption}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{enumitem}
 \setlist{itemsep=2pt,topsep=4pt}
 \usepackage{amsmath}
 \usepackage{fancyvrb}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{tcolorbox}
 
 % ---------- Références et liens ----------
-\usepackage[numbers,sort]{natbib}
+\usepackage[authoryear,round,semicolon]{natbib}
+\setcitestyle{aysep={,}}
 \usepackage[hidelinks]{hyperref}
 
 % ---------- En-têtes et pieds de page ----------
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Git-Summary AI}
-\fancyhead[R]{\small Projet d'initiation 4A -- ENSAM Meknès}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small Git-Summary AI}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 
 % ---------- Couleurs et petites commandes ----------
 \definecolor{bleu}{HTML}{257DE0}
+\definecolor{bleufonce}{HTML}{1B3A5C}
 \definecolor{orange}{HTML}{F47230}
-\definecolor{vert}{HTML}{00B894}
+\definecolor{vert}{HTML}{00A884}
 \definecolor{gris}{HTML}{6B6B6B}
+\definecolor{fond}{HTML}{F4F7FB}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\ok}{\textcolor{vert}{\textbf{Satisfaite}}}
+\newcommand{\partiel}{\textcolor{orange}{\textbf{Partielle}}}
+\newcommand{\non}{\textcolor{red}{\textbf{Non satisfaite}}}
 
-% ---------- Informations de la page de garde (à compléter) ----------
+% Extraits de code et de données légendés (« Listing »)
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[fileext=lol,listname={Liste des extraits de code},name=Extrait,placement=H]{extrait}
+
+% ---------- Informations de la page de garde ----------
 \newcommand{\etudiantA}{MADROUMI Mohammed}
-\newcommand{\etudiantB}{NOM Prénom du binôme}
+\newcommand{\etudiantB}{KHADIRI Yasser}
 \newcommand{\anneeUniv}{2026--2027}
-
-% Phrase de résultats du résumé (complétée après la relance complète)
-\newcommand{\resultatsResume}{Le LLM obtient une note moyenne de 4,8 sur 5, contre 2,8 pour la
-méthode classique et 1,9 pour la baseline, et il est le seul à évaluer la qualité et la complexité
-du travail ; il demande une vingtaine de secondes de calcul par étudiant, pour un coût nul. Avec
-cinq contributeurs, le test de Wilcoxon ne peut pas conclure, et le score de confiance repère les
-affirmations fausses une à une plus qu'il ne classe les résumés.}
-
-% Résultat de la vérification manuelle (complété avec le bilan de verification_manuelle.py)
-\newcommand{\resultatsVerification}{\textcolor{orange}{[À compléter avec le bilan de la vérification manuelle.]}}
 
 \begin{document}
 
+% ----- Pages liminaires (numérotation romaine) -----
+\pagenumbering{roman}
 \input{chapitres/00_page_de_garde}
-
-\input{chapitres/00_resume}
+\input{chapitres/00_liminaires}
 
 \tableofcontents
-\newpage
+\listoffigures
+\listoftables
+\listofextraits
+\input{chapitres/00_abreviations}
 
+% ----- Corps du rapport (numérotation arabe) -----
+\cleardoublepage
+\pagenumbering{arabic}
 \input{chapitres/01_introduction}
-\input{chapitres/02_etat_de_l_art}
-\input{chapitres/03_demarche}
-\input{chapitres/04_resultats}
-\input{chapitres/05_application}
-\input{chapitres/06_limites}
-\input{chapitres/07_perspectives_conclusion}
+\input{chapitres/02_problematique}
+\input{chapitres/03_objectifs}
+\input{chapitres/04_conception}
+\input{chapitres/05_realisation}
+\input{chapitres/06_demonstration}
+\input{chapitres/07_evaluation}
+\input{chapitres/08_conclusion}
 
 \bibliographystyle{plainnat}
 \bibliography{references}
 
 \appendix
-\input{chapitres/08_annexes}
+\input{chapitres/09_annexes}
 
 \end{document}

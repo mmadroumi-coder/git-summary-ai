@@ -1,0 +1,408 @@
+\chapter{Conception}
+\label{chap:conception}
+
+Ce chapitre présente les choix de conception et leurs raisons : le pipeline qui produit les
+résumés, les méthodes avec lesquelles il est comparé, le protocole d'évaluation, puis l'application.
+La réalisation technique est décrite au chapitre suivant.
+
+\section{Vue d'ensemble du pipeline}
+\label{sec:pipeline}
+
+Le pipeline transforme l'historique d'un dépôt en un rapport par contributeur. Il enchaîne sept
+étapes (figure~\ref{fig:pipeline}). Un principe guide sa conception : \textbf{le LLM n'intervient
+qu'au cœur du pipeline}. Tout ce qui peut être calculé de façon exacte par du code classique
+(extraction, nettoyage, indicateurs, score) l'est, et seules la lecture et la vérification des
+diffs sont confiées à des modèles.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  etape/.style={draw=gris, rounded corners=3pt, align=center, minimum height=1.05cm, text width=2.45cm, inner sep=3pt},
+  llm/.style={etape, draw=bleu, fill=bleu!10, line width=0.9pt},
+  fleche/.style={-{Stealth[length=2.2mm]}, gris, line width=0.7pt},
+  node distance=0.45cm and 0.45cm]
+\node[etape] (ext) at (0,0) {1. Extraction\\{\scriptsize PyDriller ou API}};
+\node[etape] (net) at (3.3,0) {2. Nettoyage\\{\scriptsize identités, fusions, fichiers}};
+\node[etape] (dec) at (6.6,0) {4. Découpage\\adaptatif};
+\node[llm] (ana) at (9.9,0) {5. Analyste\\{\scriptsize LLM}};
+\node[llm] (ver) at (9.9,-1.8) {6. Vérificateur\\{\scriptsize LLM}};
+\node[etape] (sco) at (6.6,-1.8) {7. Score de\\confiance};
+\node[etape] (ind) at (3.3,-1.8) {3. Indicateurs\\{\scriptsize sans LLM}};
+\node[etape, draw=bleufonce, line width=0.9pt] (rap) at (4.95,-3.5) {Rapport par\\contributeur};
+\draw[fleche] (ext) -- (net);
+\draw[fleche] (net) -- (dec);
+\draw[fleche] (dec) -- (ana);
+\draw[fleche] (ana) -- (ver);
+\draw[fleche] (ver) -- (sco);
+\draw[fleche] (net) -- (ind);
+\draw[fleche] (sco.south) |- (rap.east);
+\draw[fleche] (ind.south) |- (rap.west);
+\end{tikzpicture}
+\caption{Le pipeline de Git-Summary AI. Les deux étapes en bleu appellent un LLM ; toutes les autres
+sont du code classique.}
+\label{fig:pipeline}
+\end{figure}
+
+Le même pipeline sert à la recherche et à l'application ; seule l'étape d'extraction diffère
+(section~\ref{sec:extraction-api}). Les étapes 2 à 7 lisent et écrivent un format de données commun
+(annexe~\ref{ann:format}), ce qui permet de partager le code.
+
+\section{Choix des données}
+\label{sec:donnees}
+
+L'évaluation porte sur le dépôt \code{alunavat/csc510-22-group-5} \citep{depotcsc510} : le projet de
+groupe de cinq étudiants du cours de génie logiciel CSC510 de NC State University (automne 2022),
+écrit en Python. Il compte 180 commits, dont 45 commits de fusion, entre le 23 août et le 7 octobre
+2022. Il a été retenu parmi six dépôts publics candidats selon quatre critères fixés avant tout
+essai :
+\begin{itemize}
+  \item 4 à 6 contributeurs ayant chacun au moins 5 commits utiles, pour que chaque résumé repose sur
+        assez de travail (ici 20 à 36 commits utiles par personne) ;
+  \item une taille modeste, pour rester dans les quotas journaliers des offres gratuites ;
+  \item des messages de commit de qualité inégale (« Fixinf test issues », « Update team4.md »), pour
+        refléter la réalité des projets d'étudiants ;
+  \item un langage que lizard sait analyser, pour que la méthode classique puisse mesurer la
+        complexité.
+\end{itemize}
+Un dépôt public a été préféré à un dépôt de la promotion : ses auteurs ont choisi de le publier, et
+aucune donnée d'étudiant de l'école n'est envoyée à un service externe.
+
+\section{Préparation des données}
+\label{sec:preparation}
+
+Le nettoyage applique, sans IA, les précautions identifiées à la section~\ref{sec:git} :
+\begin{itemize}
+  \item \textbf{fusion des identités} : une table de correspondance, écrite dans le fichier de
+        configuration, regroupe les noms d'une même personne (« Rohit Nair », « Rohit »,
+        « rohit97n ») ; dans l'application, où cette table n'est pas connue à l'avance, deux commits
+        faits avec le même compte GitHub ou la même adresse électronique sont attribués à la même
+        personne ;
+  \item \textbf{retrait des commits de fusion}, qui répètent des changements déjà comptés ;
+  \item \textbf{retrait des fichiers qui ne sont pas un travail humain} (tableau~\ref{tab:nettoyage}),
+        par des motifs de chemins écrits dans la configuration ;
+  \item \textbf{retrait des lignes vides} des diffs, qui n'apportent rien au lecteur mais consomment
+        des tokens ;
+  \item \textbf{seuil d'activité} : seuls les contributeurs ayant au moins 5 commits utiles sont
+        résumés (3 dans l'application).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Fichiers exclus au nettoyage, et raison de l'exclusion.}
+\label{tab:nettoyage}
+\begin{tabularx}{\textwidth}{@{}p{6cm}L@{}}
+\toprule
+\textbf{Fichiers} & \textbf{Raison} \\
+\midrule
+\code{get-pip.py} (32\,000 lignes) & Script tiers recopié dans le dépôt \\
+Pages HTML générées, données CSV, images & Produits automatiquement ou données, pas du code écrit \\
+\code{LICENSE}, \code{CODE\_OF\_CONDUCT.md}, \code{CONTRIBUTING.md} & Textes modèles recopiés \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Après nettoyage, il reste \textbf{130 commits utiles} répartis entre cinq contributeurs : Anmol
+Lunavat (36), Rohit Nair (29), DEEP MEHTA (23), Aditya Khadse (22) et Pritesh (20).
+
+\section{Découpage adaptatif}
+\label{sec:decoupage}
+
+Le travail d'un contributeur ne tient pas toujours en un seul appel au LLM. Le \textbf{découpage
+adaptatif} règle la quantité de texte envoyée à chaque appel. Le budget est de \textbf{4\,500 tokens}
+par appel. Il n'est pas fixé par la fenêtre de contexte du modèle, bien plus grande, mais par la
+limite de l'offre gratuite de Groq : 8\,000 tokens par minute, réponse comprise. Un budget plus petit
+améliore aussi la lecture, puisque les modèles exploitent moins bien le milieu des longs textes
+\citep{liu2024lost}.
+
+Chaque commit est mis sous forme de texte : son identifiant court, son message, puis, par fichier,
+les lignes ajoutées (préfixe « + ») et supprimées (préfixe « $-$ »), limitées à 150 lignes par
+fichier. Trois cas se présentent alors (figure~\ref{fig:decoupage}) :
+\begin{itemize}
+  \item le travail tient dans le budget : \textbf{un seul appel} ;
+  \item il le dépasse : les commits sont répartis en \textbf{lots} dans l'ordre chronologique ; un
+        résumé partiel est produit par lot, puis une \textbf{synthèse} les fusionne ;
+  \item les résumés partiels dépassent eux-mêmes le budget : ils sont fusionnés par paquets, puis les
+        paquets entre eux (\textbf{synthèse hiérarchique}).
+\end{itemize}
+Si un seul commit dépasse le budget, la limite de lignes par fichier est divisée par deux jusqu'à ce
+qu'il tienne. Les lignes ainsi coupées ne sont pas lues : le taux de lecture
+(section~\ref{sec:conception-confiance}) en tient compte.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  q/.style={draw=bleufonce, fill=fond, rounded corners=3pt, align=center, text width=3.6cm, inner sep=4pt},
+  r/.style={draw=gris, rounded corners=3pt, align=center, text width=3.4cm, inner sep=4pt},
+  fl/.style={-{Stealth[length=2mm]}, gris, line width=0.6pt},
+  lab/.style={font=\scriptsize, text=gris}]
+\node[q] (q1) at (0,0) {Le travail tient-il dans 4\,500 tokens ?};
+\node[r] (r1) at (6,0) {Un seul appel à l'analyste};
+\node[r] (r2) at (0,-1.9) {Lots chronologiques ; un résumé partiel par lot};
+\node[q] (q2) at (0,-3.8) {Les résumés partiels tiennent-ils dans le budget ?};
+\node[r] (r3) at (6,-3.8) {Une synthèse};
+\node[r] (r4) at (0,-5.7) {Synthèse hiérarchique par paquets};
+\draw[fl] (q1) -- node[lab, above]{oui} (r1);
+\draw[fl] (q1) -- node[lab, right]{non} (r2);
+\draw[fl] (r2) -- (q2);
+\draw[fl] (q2) -- node[lab, above]{oui} (r3);
+\draw[fl] (q2) -- node[lab, right]{non} (r4);
+\end{tikzpicture}
+\caption{Les trois cas du découpage adaptatif.}
+\label{fig:decoupage}
+\end{figure}
+
+\section{Les rôles confiés aux LLM}
+\label{sec:roles}
+
+Le pipeline confie deux rôles distincts à deux modèles de familles différentes.
+
+\paragraph{L'analyste} lit les commits d'un contributeur et écrit son résumé sous forme
+d'\textbf{affirmations} courtes. Chaque affirmation porte sur une dimension (nature, qualité ou
+complexité) et cite les identifiants des commits qui la prouvent :
+\begin{Verbatim}[fontsize=\small,frame=single]
+{"dimension": "nature", "texte": "Ajout de la méthode add à la classe Num",
+ "commits": ["16535a1"]}
+\end{Verbatim}
+Ce format répond à l'exigence E2 : un enseignant peut ouvrir le commit cité et vérifier lui-même.
+Il rend aussi le contrôle automatique possible.
+
+\paragraph{Le vérificateur} reçoit les affirmations et les seuls commits qu'elles citent, et dit pour
+chacune si elle est confirmée, avec une raison. Sa consigne est stricte : en cas de doute,
+l'affirmation n'est pas confirmée. Une affirmation qui cite un commit qui n'appartient pas au
+contributeur est rejetée d'office par le code, sans appel au modèle. Le vérificateur est d'une autre
+famille que l'analyste, pour ne pas reproduire les mêmes erreurs.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Modèles retenus, tous gratuits.}
+\label{tab:modeles}
+\begin{tabularx}{\textwidth}{@{}p{2.2cm}p{4.4cm}p{2.3cm}L@{}}
+\toprule
+\textbf{Rôle} & \textbf{Modèle} & \textbf{Service} & \textbf{Raison du choix} \\
+\midrule
+Analyste & \code{openai/gpt-oss-120b} & Groq & Le plus capable des modèles gratuits disponibles \\
+Vérificateur & \code{qwen/qwen3.8-27b} & Groq & Autre famille que l'analyste \\
+Examinateur & \code{nemotron-3-ultra-550b} & OpenRouter & Troisième famille ; sert seulement à l'évaluation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sur Groq, les modèles gratuits ont tous les mêmes limites, comptées par modèle (8\,000 tokens par
+minute, 200\,000 tokens et 100 requêtes par jour) ; le plus puissant a donc été retenu pour
+l'analyste. Pour l'examinateur, les modèles Gemma prévus étaient saturés au moment des essais ;
+Nemotron les a remplacés.
+
+\section{Le score de confiance}
+\label{sec:conception-confiance}
+
+Le score de confiance est un nombre entre 0 et 1 attaché à chaque résumé (exigence E4). Il ne prouve
+pas qu'un résumé est juste ; il indique à l'enseignant par quels résumés commencer sa vérification.
+Il est calculé par le code :
+\begin{equation}
+  \text{confiance} = 0{,}6 \times \underbrace{\frac{\text{affirmations confirmées}}{\text{affirmations}}}_{\text{taux de vérification}}
+  \;+\; 0{,}4 \times \underbrace{\frac{\text{lignes utiles envoyées}}{\text{lignes utiles du contributeur}}}_{\text{taux de lecture}}
+\end{equation}
+Le \textbf{taux de vérification} mesure la part des affirmations confirmées par le vérificateur. Le
+\textbf{taux de lecture} mesure la part du travail réellement lue par l'analyste ; il baisse quand de
+très gros diffs sont coupés. La vérification reçoit le poids le plus fort, car une affirmation fausse
+est le risque principal. Un résumé dont le score est inférieur à 0,8 est marqué « à vérifier en
+priorité ».
+
+Deux autres conceptions ont été envisagées et écartées (tableau~\ref{tab:options-confiance}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Options envisagées pour le score de confiance.}
+\label{tab:options-confiance}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}LL@{}}
+\toprule
+\textbf{Option} & \textbf{Avantage} & \textbf{Inconvénient} \\
+\midrule
+Auto-évaluation : l'analyste donne sa propre confiance & Aucun appel supplémentaire & Les LLM sont souvent trop sûrs d'eux ; score peu informatif \\
+Accord entre trois résumés du même modèle & Détecte les affirmations instables & Triple le nombre d'appels, incompatible avec les offres gratuites \\
+\textbf{Vérification + lecture (retenue)} & Contrôle indépendant ; chaque rejet est expliqué & Le vérificateur est lui-même un LLM et peut se tromper \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Les méthodes comparées}
+\label{sec:methodes}
+
+Pour justifier le LLM (exigence E3), le pipeline est comparé à deux méthodes sans LLM qui produisent
+le même type de résumé à partir des mêmes données nettoyées (tableau~\ref{tab:methodes}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Les trois méthodes comparées.}
+\label{tab:methodes}
+\begin{tabularx}{\textwidth}{@{}p{2.5cm}LL@{}}
+\toprule
+\textbf{Méthode} & \textbf{Principe} & \textbf{Ce qu'elle peut dire} \\
+\midrule
+Baseline & Volume (commits, lignes) et six mots-clés TF-IDF des messages de commit & Volume et thèmes, si les messages sont bons ; rien sur la qualité ni la complexité \\
+Méthode classique & Type de chaque commit par règles sur le message ; complexité cyclomatique et fonctions modifiées mesurées par lizard & Volume, type de travail et complexité mesurée, sans comprendre le code \\
+LLM & Lecture des diffs par l'analyste, affirmations vérifiées & Ce que fait le code, selon les trois dimensions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{La baseline} représente ce que donnerait un outil de statistiques enrichi d'une analyse
+de texte simple. Elle utilise TF-IDF \citep{sparckjones1972statistical} : pour chaque contributeur,
+tous ses messages de commit forment un document ; un mot reçoit un poids élevé s'il est fréquent dans
+ce document et rare dans ceux des autres contributeurs. Les six mots de plus fort poids décrivent ses
+thèmes de travail.
+
+\paragraph{La méthode classique} représente ce qu'un développeur ferait avec des règles et des
+mesures de code. Elle remplit les trois dimensions avec des chiffres :
+\begin{itemize}
+  \item \emph{nature} : chaque commit reçoit un type (test, documentation, correction, configuration,
+        refactorisation, fonctionnalité) selon des mots-clés de son message ; les lignes modifiées
+        sont réparties par catégorie de fichier (code, test, documentation, configuration) ;
+  \item \emph{qualité} : longueur moyenne des messages, nombre de messages vagues (« update »,
+        « fix », deux mots ou moins), part des commits et des lignes consacrés aux tests ;
+  \item \emph{complexité} : complexité cyclomatique moyenne \citep{mccabe1976complexity} des
+        fichiers Python modifiés et nombre de fonctions modifiées, mesurés par lizard \citep{lizard},
+        et taille moyenne des commits.
+\end{itemize}
+
+\section{Conception de l'évaluation}
+\label{sec:conception-evaluation}
+
+\subsection{L'examinateur}
+
+Faute de résumé de référence (section~\ref{sec:evaluer}), chaque résumé est noté par un LLM-juge,
+appelé ici l'\textbf{examinateur}. Il reçoit les commits réels du contributeur et un résumé, et note
+ce résumé de 1 à 5 sur cinq critères (tableau~\ref{tab:grille}). Une dimension absente ou marquée
+« non évaluée » reçoit 1 : une méthode qui ne sait pas juger la qualité est pénalisée sur ce critère.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Grille de l'examinateur (note entière de 1 à 5 par critère).}
+\label{tab:grille}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}L@{}}
+\toprule
+\textbf{Critère} & \textbf{Question posée} \\
+\midrule
+Exactitude & Les faits énoncés sont-ils vrais d'après les commits ? \\
+Complétude & Les contributions importantes sont-elles toutes mentionnées ? \\
+Nature & Le type de travail et les parties du projet sont-ils bien décrits ? \\
+Qualité & La qualité du travail est-elle jugée correctement ? \\
+Complexité & La difficulté réelle des changements est-elle bien évaluée ? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trois précautions répondent aux biais décrits par \citet{zheng2023judging} :
+\begin{enumerate}
+  \item \textbf{une troisième famille de modèles} : l'examinateur n'est ni de la famille de
+        l'analyste ni de celle du vérificateur, ce qui limite la préférence d'un modèle pour ses
+        propres textes ;
+  \item \textbf{la méthode cachée} : chaque résumé est noté seul, sans indication de la méthode qui
+        l'a produit, dans un ordre tiré au hasard, ce qui supprime le biais de position ;
+  \item \textbf{une grille stricte} écrite dans la consigne (annexe~\ref{ann:prompts}), avec une
+        justification demandée pour chaque note.
+\end{enumerate}
+
+\subsection{Les tests statistiques}
+
+Deux tests complètent les notes moyennes :
+\begin{itemize}
+  \item le \textbf{test de Wilcoxon apparié} \citep{wilcoxon1945individual} compare deux méthodes
+        contributeur par contributeur, sans supposer que les notes suivent une loi normale. Avec cinq
+        contributeurs, sa plus petite valeur $p$ possible est $2/2^5 = 0{,}0625$ : il ne peut jamais
+        conclure au seuil de 5\,\%. Il est conservé pour être prêt quand l'étude sera élargie, mais la
+        comparaison repose ici sur les notes moyennes ;
+  \item la \textbf{corrélation de Spearman} \citep{spearman1904proof} mesure si le score de
+        confiance et la note d'exactitude classent les résumés dans le même ordre (hypothèse H4) ; elle
+        vaut $+1$ si l'ordre est identique et $-1$ s'il est inversé.
+\end{itemize}
+
+\section{Conception de l'application}
+\label{sec:conception-app}
+
+L'application met le pipeline à la disposition d'un enseignant. Trois architectures ont été
+envisagées (tableau~\ref{tab:options-archi}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Architectures envisagées pour l'application.}
+\label{tab:options-archi}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}LL@{}}
+\toprule
+\textbf{Option} & \textbf{Avantage} & \textbf{Inconvénient} \\
+\midrule
+FastAPI + React & Interface riche ; séparation nette serveur / client & Un second langage (JavaScript) et un outillage à apprendre \\
+Streamlit & Très rapide à écrire en Python & Connexion GitHub et formulaires de validation peu pratiques \\
+\textbf{FastAPI + Jinja2 + HTMX (retenue)} & Un seul langage ; pages produites par le serveur ; documentation de l'API générée & Interface moins riche qu'avec React \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'application retenue est \textbf{un seul projet Python} (figure~\ref{fig:architecture}). FastAPI
+reçoit les requêtes du navigateur et produit les pages HTML avec le moteur de gabarits Jinja2.
+L'analyse d'un dépôt dure plusieurs minutes ; elle est donc lancée en tâche de fond, et sa
+progression est écrite dans la base de données. La page de suivi redemande cette progression toutes
+les deux secondes grâce à HTMX, une petite bibliothèque qui recharge une partie de page sans écrire
+de JavaScript.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  boite/.style={draw=gris, rounded corners=3pt, align=left, text width=4.0cm, inner sep=4pt, minimum height=2.3cm, anchor=north},
+  accent/.style={boite, draw=bleu, fill=bleu!10, line width=0.9pt},
+  fleche/.style={-{Stealth[length=2mm]}, gris, line width=0.6pt},
+  etiquette/.style={font=\scriptsize, text=gris, inner sep=1.5pt}]
+\node[boite] (nav) at (0,0) {\textbf{Navigateur}\\Pages Jinja2, Bootstrap\\HTMX : progression\\Chart.js : graphiques};
+\node[boite] (api) at (5.6,0) {\textbf{FastAPI}\\auth : connexion (F1)\\depots : liste (F2)\\analyses : F3 à F7\\validations : F8, F9};
+\node[boite] (gh) at (11.2,0) {\textbf{GitHub}\\OAuth : connexion\\API : dépôts, commits\\{\color{gris}5\,000 requêtes par heure}};
+\node[boite] (db) at (0,-3.4) {\textbf{SQLite} (un fichier)\\utilisateur, analyse,\\resume, affirmation,\\correction (registre)};
+\node[accent] (tache) at (5.6,-3.4) {\textbf{Tâche de fond}\\1. commits (API GitHub)\\2. nettoyage, découpage\\3. analyste (LLM)\\4. vérificateur (LLM)\\5. score de confiance};
+\node[boite] (llm) at (11.2,-3.4) {\textbf{Groq} (gratuit)\\analyste : gpt-oss-120b\\vérificateur : qwen3.8-27b\\{\color{gris}secours : OpenRouter}};
+\draw[fleche, {Stealth[length=2mm]}-{Stealth[length=2mm]}] ([yshift=-0.6cm]nav.north east) -- node[etiquette, above]{HTTP} ([yshift=-0.6cm]api.north west);
+\draw[fleche] ([yshift=-0.6cm]api.north east) -- ([yshift=-0.6cm]gh.north west);
+\draw[fleche] (api.south) -- node[etiquette, right, pos=0.22]{BackgroundTasks} (tache.north);
+\draw[fleche] ([yshift=-0.6cm]tache.north east) -- ([yshift=-0.6cm]llm.north west);
+\draw[fleche] ([yshift=-0.6cm]tache.north west) -- node[etiquette, above]{écrit} ([yshift=-0.6cm]db.north east);
+\draw[fleche] ([xshift=1.8cm]tache.north) |- (9.6,-2.85) -| (gh.south);
+\draw[fleche] ([xshift=-1.8cm]api.south) |- (1.5,-2.85) -| (db.north);
+\end{tikzpicture}
+\caption{Architecture de l'application. L'analyse tourne en arrière-plan et écrit sa progression
+dans SQLite ; la page de suivi la relit toutes les deux secondes.}
+\label{fig:architecture}
+\end{figure}
+
+Les données sont stockées dans \textbf{SQLite}, une base de données contenue dans un simple fichier,
+qui ne demande aucune installation (contrainte C2). Le modèle de données comporte cinq tables
+(figure~\ref{fig:donnees}). La table \code{correction} constitue le registre d'erreurs ; elle
+recopie le résumé d'origine et la configuration utilisée, pour rester lisible même si l'analyse est
+supprimée.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  t/.style={draw=bleufonce, rounded corners=2pt, align=left, text width=3.15cm, inner sep=3pt, anchor=north},
+  fl/.style={-{Stealth[length=1.8mm]}, gris, line width=0.6pt},
+  lab/.style={font=\tiny, text=gris}]
+\node[t] (u) at (0,0) {\textbf{utilisateur}\\id, login GitHub\\jeton d'accès};
+\node[t] (a) at (3.75,0) {\textbf{analyse}\\id, dépôt, langue\\statut, progression\\étape, durée};
+\node[t] (r) at (7.5,0) {\textbf{resume}\\id, contributeur\\indicateurs\\score de confiance\\statut de validation};
+\node[t] (f) at (11.25,0) {\textbf{affirmation}\\id, dimension, texte\\commits cités\\confirmée, raison};
+\node[t, text width=4.2cm] (c) at (7.5,-2.6) {\textbf{correction} (registre)\\décision, type d'erreur\\résumé d'origine et corrigé\\confiance, configuration};
+\draw[fl] (u) -- node[lab, above]{1..n} (a);
+\draw[fl] (a) -- node[lab, above]{1..n} (r);
+\draw[fl] (r) -- node[lab, above]{1..n} (f);
+\draw[fl] (r) -- node[lab, right]{0..n} (c);
+\end{tikzpicture}
+\caption{Modèle de données de l'application (tables et principaux champs).}
+\label{fig:donnees}
+\end{figure}

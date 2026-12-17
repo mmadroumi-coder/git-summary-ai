@@ -1,0 +1,136 @@
+\section{Résultats}
+\label{sec:resultats}
+
+Le LLM obtient une note moyenne de \textbf{4,8 sur 5}, contre 2,84 pour la méthode classique et
+1,88 pour la baseline. Il est en tête sur quatre critères sur cinq, et à égalité avec la baseline
+sur l'exactitude.
+
+\subsection{Comparaison des trois méthodes}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/comparaison_methodes.png}
+\caption{Notes moyennes de l'examinateur (1 à 5) par méthode et par critère, sur les cinq contributeurs.}
+\label{fig:comparaison}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Notes moyennes de l'examinateur (1 à 5).}
+\label{tab:notes}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Méthode} & \textbf{Exactitude} & \textbf{Complétude} & \textbf{Nature} & \textbf{Qualité} & \textbf{Complexité} & \textbf{Moyenne} \\
+\midrule
+Baseline & 4,4 & 1,2 & 1,8 & 1,0 & 1,0 & 1,88 \\
+Méthode classique & 2,6 & 2,8 & 2,6 & 2,8 & 3,4 & 2,84 \\
+LLM & 4,4 & \textbf{4,8} & \textbf{4,8} & \textbf{5,0} & \textbf{5,0} & \textbf{4,80} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trois constats se dégagent :
+\begin{itemize}
+  \item \textbf{La baseline est exacte mais presque vide.} Ses chiffres (commits, lignes) sont vrais,
+        d'où une exactitude de 4,4 ; mais elle ne décrit pas le travail (complétude 1,2) et
+        n'évalue ni la qualité ni la complexité, ce que la grille note 1.
+  \item \textbf{La méthode classique couvre plus, mais se trompe plus.} Ses règles classent mal
+        certains commits (« Testing new command » compté comme un test alors qu'il touche
+        l'intégration continue), d'où une exactitude de 2,6. Une complexité cyclomatique ne dit pas
+        si un travail était difficile : 3,4 en complexité.
+  \item \textbf{Le LLM est le seul à traiter la qualité et la complexité} (5,0 et 5,0), ce que
+        les deux autres méthodes ne savent pas faire. Ses erreurs restent ponctuelles : deux
+        résumés sur cinq contiennent une imprécision (exactitude 3 et 4).
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Note moyenne (sur les cinq critères) de chaque résumé, par contributeur.}
+\label{tab:contributeurs}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Contributeur} & \textbf{Baseline} & \textbf{Classique} & \textbf{LLM} \\
+\midrule
+Aditya Khadse & 1,8 & 3,4 & 5,0 \\
+Anmol Lunavat & 1,8 & 1,4 & 5,0 \\
+DEEP MEHTA & 2,0 & 5,0 & 5,0 \\
+Pritesh & 1,8 & 2,2 & 4,8 \\
+Rohit Nair & 2,0 & 2,2 & 4,2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le LLM fait au moins aussi bien que les deux autres méthodes pour chacun des cinq contributeurs.
+La seule égalité concerne DEEP MEHTA, dont le travail porte surtout sur la documentation et
+l'intégration continue : les règles de la méthode classique suffisent alors à le décrire.
+
+Le test de Wilcoxon apparié donne $p = 0{,}0625$ contre la baseline (le LLM gagne pour les cinq
+contributeurs, la plus petite valeur possible) et $p = 0{,}125$ contre la méthode classique (une
+égalité est écartée par le test). Comme prévu, aucune des deux comparaisons n'est significative au
+seuil de 5\,\% : cinq contributeurs ne suffisent pas. La différence est nette et constante, mais elle
+reste à confirmer sur plus de contributeurs.
+
+Enfin, inclure les évaluations des autres équipes (dossier \code{docs/out}) fait passer la moyenne
+du LLM de 4,56 à 4,80, et sa complétude de 4,2 à 4,8 : les résumés de la première version
+oubliaient un vrai travail que les règles de nettoyage avaient retiré.
+
+\subsection{Score de confiance et notes de l'examinateur}
+
+Le vérificateur a confirmé \textbf{49 des 55 affirmations} du LLM (89\,\%). Les scores de confiance
+vont de 0,85 à 1,0 (tableau~\ref{tab:confiance}).
+
+\begin{table}[H]
+\centering\small
+\caption{Score de confiance du LLM et exactitude donnée par l'examinateur.}
+\label{tab:confiance}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Contributeur} & \textbf{Affirmations rejetées} & \textbf{Score de confiance} & \textbf{Exactitude (examinateur)} \\
+\midrule
+Aditya Khadse & 3 sur 12 & 0,85 & 5 \\
+Anmol Lunavat & 0 sur 10 & 1,00 & 5 \\
+DEEP MEHTA & 1 sur 11 & 0,95 & 5 \\
+Pritesh & 1 sur 10 & 0,94 & 4 \\
+Rohit Nair & 1 sur 12 & 0,95 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sur ces cinq résumés, le score global ne suit pas la note de l'examinateur (corrélation de Spearman
+$-0{,}11$) : l'hypothèse « un mauvais résumé a un score bas » n'est pas confirmée. Deux cas expliquent
+cet écart :
+\begin{itemize}
+  \item \textbf{Rohit Nair} (exactitude 3) : le vérificateur a rejeté \emph{exactement} l'affirmation
+        que l'examinateur juge fausse (l'utilisation d'un module attribuée au mauvais commit). L'erreur
+        est donc bien repérée, mais une affirmation sur douze ne fait baisser le score que de 1 à 0,95.
+  \item \textbf{Aditya Khadse} (exactitude 5) : le vérificateur a rejeté trois affirmations que
+        l'examinateur accepte, faute de preuve visible dans les lignes montrées. Il est plus sévère
+        que l'examinateur, conformément à sa consigne (« en cas de doute, non confirmée »).
+\end{itemize}
+Le contrôle est donc plus utile \emph{affirmation par affirmation} que sous forme d'un score global :
+c'est pourquoi l'application affiche en rouge chaque affirmation non confirmée, avec la raison du
+rejet, et laisse la décision finale à l'enseignant.
+
+\subsection{Coût et durée}
+
+\begin{table}[H]
+\centering\small
+\caption{Appels aux LLM pour les cinq contributeurs (offres gratuites).}
+\label{tab:cout}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Rôle} & \textbf{Modèle} & \textbf{Appels} & \textbf{Tokens} & \textbf{Calcul} \\
+\midrule
+Analyste & gpt-oss-120b (Groq) & 20 & 82\,800 & 76\,s \\
+Vérificateur & qwen3.8-27b (Groq) & 19 & 63\,600 & 22\,s \\
+Examinateur (recherche seulement) & nemotron-3-ultra (OpenRouter) & 16 & 193\,900 & 30\,min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le résumé et la vérification des cinq contributeurs demandent \textbf{39 appels et environ
+100 secondes de calcul}, soit une vingtaine de secondes par étudiant, pour un coût nul. À titre de
+comparaison, un humain devrait lire 130 commits et leurs diffs. La durée réelle est plus longue,
+car les offres gratuites imposent des pauses (limites de débit) : de quelques minutes à plusieurs
+heures quand la limite journalière est atteinte. L'examinateur, qui ne sert qu'à la recherche, est
+de loin le plus lent : son modèle « réfléchit » longuement avant de noter.
