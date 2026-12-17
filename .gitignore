@@ -32,6 +32,3 @@ rapport/*.blg
 rapport/*.fls
 rapport/*.fdb_latexmk
 rapport/*.synctex.gz
-
-# Site de documentation construit par MkDocs (recréé à chaque construction)
-site/
